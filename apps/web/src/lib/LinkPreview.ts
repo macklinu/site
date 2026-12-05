@@ -44,8 +44,5 @@ export function fetchPreviewImage(url: string) {
     }
 
     return findPreviewImage({ html: await response.text(), pageUrl: response.url })
-  }).pipe(
-    Effect.orElseSucceed(() => undefined),
-    Effect.runPromise,
-  )
+  }).pipe(Effect.orElseSucceed(() => undefined))
 }

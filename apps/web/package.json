@@ -8,6 +8,7 @@
     "build": "astro build",
     "dev": "alchemy dev",
     "deploy": "alchemy deploy",
+    "refresh:wishlist": "tsx src/scripts/refresh-wishlist.ts",
     "migrate": "alchemy deploy --adopt",
     "destroy": "alchemy destroy"
   },

@@ -1,45 +1,12 @@
 ---
 import { Icon } from 'astro-icon/components'
 import Layout from '~/Layout.astro'
-import { fetchPreviewImage } from '~/lib/LinkPreview'
+import { wishes } from '~/data/wishlist'
+import imageSnapshot from '~/data/wishlist-images.json'
 
 const description = 'A few things I’d be happy to unwrap.'
 
-const wishes = [
-  {
-    id: 'coffeehaus',
-    title: 'Coffeehaus gift card',
-    description: 'I’d put this toward trying another roast from Detroit.',
-    merchant: 'Coffeehaus',
-    url: 'https://coffeeha.us/product?handle=gift-card',
-    icon: 'lucide:coffee',
-  },
-  {
-    id: 'sweetwater',
-    title: 'Sweetwater gift card',
-    description:
-      'For the next time I need strings, cables, or something to make music with.',
-    merchant: 'Sweetwater',
-    url: 'https://www.sweetwater.com/shop/gift-cards',
-    icon: 'lucide:music-2',
-  },
-  {
-    id: 'hhkb',
-    title: 'Happy Hacking Keyboard',
-    description:
-      'The Professional Classic in charcoal with printed keys. More room on my desk sounds good.',
-    merchant: 'PFU Ricoh',
-    url: 'https://store.pfu-us.ricoh.com/cg01000-296401/',
-    icon: 'lucide:keyboard',
-  },
-]
-
-const cards = await Promise.all(
-  wishes.map(async (wish) => ({
-    ...wish,
-    image: await fetchPreviewImage(wish.url),
-  }))
-)
+const images: Readonly<Record<string, string | undefined>> = imageSnapshot
 ---
 
 <Layout title='Wish list' description={description}>
@@ -61,7 +28,7 @@ const cards = await Promise.all(
       class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
       role='list'
     >
-      {cards.map(({ id, title, description, merchant, url, icon, image }) => (
+      {wishes.map(({ id, title, description, merchant, url, icon }) => (
         <li>
           <a
             class='group flex h-full flex-col border border-site-line bg-site-paper text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none'
@@ -75,10 +42,10 @@ const cards = await Promise.all(
               <span class='grid aspect-[3/2] w-3/5 max-w-40 -rotate-6 place-items-center rounded-xl border-2 border-current bg-site-green text-site-green-ink shadow-[4px_4px_0_currentColor]'>
                 <Icon name={icon} class='size-10' />
               </span>
-              {image && (
+              {images[url] && (
                 <img
                   class='absolute inset-0 size-full bg-white object-contain'
-                  src={image}
+                  src={images[url]}
                   alt=''
                   decoding='async'
                   referrerpolicy='no-referrer'
