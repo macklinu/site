@@ -1,0 +1,118 @@
+---
+import { Icon } from 'astro-icon/components'
+import Layout from '~/Layout.astro'
+import { fetchPreviewImage } from '~/lib/LinkPreview'
+
+const description = 'A few things I’d be happy to unwrap.'
+
+const wishes = [
+  {
+    id: 'coffeehaus',
+    title: 'Coffeehaus gift card',
+    description: 'I’d put this toward trying another roast from Detroit.',
+    merchant: 'Coffeehaus',
+    url: 'https://coffeeha.us/product?handle=gift-card',
+    icon: 'lucide:coffee',
+  },
+  {
+    id: 'sweetwater',
+    title: 'Sweetwater gift card',
+    description:
+      'For the next time I need strings, cables, or something to make music with.',
+    merchant: 'Sweetwater',
+    url: 'https://www.sweetwater.com/shop/gift-cards',
+    icon: 'lucide:music-2',
+  },
+  {
+    id: 'hhkb',
+    title: 'Happy Hacking Keyboard',
+    description:
+      'The Professional Classic in charcoal with printed keys. More room on my desk sounds good.',
+    merchant: 'PFU Ricoh',
+    url: 'https://store.pfu-us.ricoh.com/cg01000-296401/',
+    icon: 'lucide:keyboard',
+  },
+]
+
+const cards = await Promise.all(
+  wishes.map(async (wish) => ({
+    ...wish,
+    image: await fetchPreviewImage(wish.url),
+  }))
+)
+---
+
+<Layout title='Wish list' description={description}>
+  <section
+    class='mx-auto w-full max-w-6xl pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'
+    aria-labelledby='wishlist-title'
+  >
+    <header class='mb-6 border-b-2 border-site-ink pb-6'>
+      <h1
+        id='wishlist-title'
+        class='m-0 font-display text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em]'
+      >
+        Wish list
+      </h1>
+      <p class='mt-4 text-lg leading-[1.5] text-site-muted'>{description}</p>
+    </header>
+
+    <ul
+      class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
+      role='list'
+    >
+      {cards.map(({ id, title, description, merchant, url, icon, image }) => (
+        <li>
+          <a
+            class='group flex h-full flex-col border border-site-line bg-site-paper text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none'
+            href={url}
+            aria-labelledby={id}
+          >
+            <div
+              class='relative grid aspect-[4/3] place-items-center border-b border-site-line bg-site-surface p-6'
+              aria-hidden='true'
+            >
+              <span class='grid aspect-[3/2] w-3/5 max-w-40 -rotate-6 place-items-center rounded-xl border-2 border-current bg-site-green text-site-green-ink shadow-[4px_4px_0_currentColor]'>
+                <Icon name={icon} class='size-10' />
+              </span>
+              {image && (
+                <img
+                  class='absolute inset-0 size-full bg-white object-contain'
+                  src={image}
+                  alt=''
+                  decoding='async'
+                  referrerpolicy='no-referrer'
+                  data-wishlist-image
+                />
+              )}
+            </div>
+            <div class='flex flex-1 flex-col items-start gap-3 p-5'>
+              <h2
+                id={id}
+                class='m-0 font-display text-2xl leading-tight font-bold tracking-tight'
+              >
+                {title}
+              </h2>
+              <p class='m-0 mb-2 text-site-muted'>{description}</p>
+              <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
+                View at {merchant} <span aria-hidden='true'>↗</span>
+              </span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>(
+    '[data-wishlist-image]'
+  )) {
+    const showFallback = () => {
+      image.hidden = true
+    }
+    image.addEventListener('error', showFallback, { once: true })
+    if (image.complete && image.naturalWidth === 0) showFallback()
+  }
+</script>

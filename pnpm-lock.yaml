@@ -278,6 +278,9 @@ importers:
       maplibre-gl:
         specifier: ^6.16.0
         version: 6.16.0
+      parse5:
+        specifier: ^8.0.1
+        version: 8.0.1
       pele:
         specifier: ^1.13.0
         version: 1.13.0
