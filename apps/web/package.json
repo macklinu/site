@@ -47,6 +47,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "alchemy": "2.0.0-beta.85",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

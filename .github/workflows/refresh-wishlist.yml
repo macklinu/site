@@ -24,18 +24,18 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Refresh image snapshot
+      - name: Refresh wishlist entries
         run: pnpm --dir apps/web refresh:wishlist
-      - name: Open or update the snapshot pull request
+      - name: Open or update the image refresh pull request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
-          add-paths: apps/web/src/data/wishlist-images.json
+          add-paths: apps/web/src/data/wishlist/*.yaml
           branch: automation/refresh-wishlist-images
           commit-message: 'chore(web): refresh wishlist images'
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           title: Refresh wishlist images
           body: |
-            Update the wishlist image snapshot from the merchant pages. The site uses this snapshot without fetching merchant pages during a build.
+            Update the image fields in the wishlist collection. Astro reads these entries without fetching merchant pages during a build.
 
             Select **Approve workflows to run** to start CI and the preview for this automated pull request.
           reviewers: macklinu

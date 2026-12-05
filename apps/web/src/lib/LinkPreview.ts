@@ -1,8 +1,9 @@
-import { Effect } from 'effect'
+import { Effect, Option } from 'effect'
+import { HttpClient } from 'effect/http'
 import { parse, type DefaultTreeAdapterTypes } from 'parse5'
 
 const previewImageKeys = ['og:image:secure_url', 'og:image', 'twitter:image']
-const previewTimeoutMs = 3_000
+const previewTimeout = '3 seconds'
 
 function findElement(parent: DefaultTreeAdapterTypes.ParentNode | undefined, tagName: string) {
   for (const node of parent?.childNodes ?? []) {
@@ -32,17 +33,19 @@ function findPreviewImage({ html, pageUrl }: { html: string; pageUrl: string }) 
   }
 }
 
-export function fetchPreviewImage(url: string) {
-  return Effect.tryPromise(async (signal) => {
-    const response = await fetch(url, {
-      headers: { accept: 'text/html' },
-      signal: AbortSignal.any([signal, AbortSignal.timeout(previewTimeoutMs)]),
-    })
-    if (!response.ok || !response.headers.get('content-type')?.startsWith('text/html')) {
-      await response.body?.cancel()
-      return undefined
+export const fetchPreviewImage = Effect.fn('LinkPreview.fetchPreviewImage')(
+  function* (url: string) {
+    const client = (yield* HttpClient.HttpClient).pipe(
+      HttpClient.withScope,
+      HttpClient.filterStatusOk,
+    )
+    const response = yield* client.get(url, { headers: { accept: 'text/html' } })
+    if (!response.headers['content-type']?.toLowerCase().startsWith('text/html')) {
+      return Option.none<string>()
     }
-
-    return findPreviewImage({ html: await response.text(), pageUrl: response.url })
-  }).pipe(Effect.orElseSucceed(() => undefined))
-}
+    const html = yield* response.text
+    return Option.fromNullishOr(findPreviewImage({ html, pageUrl: response.url }))
+  },
+  Effect.scoped,
+  Effect.timeout(previewTimeout),
+)
