@@ -1,12 +1,13 @@
 ---
 import { Icon } from 'astro-icon/components'
+import { getCollection } from 'astro:content'
 import Layout from '~/Layout.astro'
-import { wishes } from '~/data/wishlist'
-import imageSnapshot from '~/data/wishlist-images.json'
 
 const description = 'A few things I’d be happy to unwrap.'
 
-const images: Readonly<Record<string, string | undefined>> = imageSnapshot
+const wishes = (await getCollection('wishlist')).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)
+)
 ---
 
 <Layout title='Wish list' description={description}>
@@ -28,46 +29,48 @@ const images: Readonly<Record<string, string | undefined>> = imageSnapshot
       class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
       role='list'
     >
-      {wishes.map(({ id, title, description, merchant, url, icon }) => (
-        <li>
-          <a
-            class='group flex h-full flex-col border border-site-line bg-site-paper text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none'
-            href={url}
-            aria-labelledby={id}
-          >
-            <div
-              class='relative grid aspect-[4/3] place-items-center border-b border-site-line bg-site-surface p-6'
-              aria-hidden='true'
+      {wishes.map(
+        ({ id, data: { title, description, merchant, url, icon, image } }) => (
+          <li>
+            <a
+              class='group flex h-full flex-col border border-site-line bg-site-paper text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none'
+              href={url}
+              aria-labelledby={id}
             >
-              <span class='grid aspect-[3/2] w-3/5 max-w-40 -rotate-6 place-items-center rounded-xl border-2 border-current bg-site-green text-site-green-ink shadow-[4px_4px_0_currentColor]'>
-                <Icon name={icon} class='size-10' />
-              </span>
-              {images[url] && (
-                <img
-                  class='absolute inset-0 size-full bg-white object-contain'
-                  src={images[url]}
-                  alt=''
-                  decoding='async'
-                  referrerpolicy='no-referrer'
-                  data-wishlist-image
-                />
-              )}
-            </div>
-            <div class='flex flex-1 flex-col items-start gap-3 p-5'>
-              <h2
-                id={id}
-                class='m-0 font-display text-2xl leading-tight font-bold tracking-tight'
+              <div
+                class='relative grid aspect-[4/3] place-items-center border-b border-site-line bg-site-surface p-6'
+                aria-hidden='true'
               >
-                {title}
-              </h2>
-              <p class='m-0 mb-2 text-site-muted'>{description}</p>
-              <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
-                View at {merchant} <span aria-hidden='true'>↗</span>
-              </span>
-            </div>
-          </a>
-        </li>
-      ))}
+                <span class='grid aspect-[3/2] w-3/5 max-w-40 -rotate-6 place-items-center rounded-xl border-2 border-current bg-site-green text-site-green-ink shadow-[4px_4px_0_currentColor]'>
+                  <Icon name={icon} class='size-10' />
+                </span>
+                {image && (
+                  <img
+                    class='absolute inset-0 size-full bg-white object-contain'
+                    src={image}
+                    alt=''
+                    decoding='async'
+                    referrerpolicy='no-referrer'
+                    data-wishlist-image
+                  />
+                )}
+              </div>
+              <div class='flex flex-1 flex-col items-start gap-3 p-5'>
+                <h2
+                  id={id}
+                  class='m-0 font-display text-2xl leading-tight font-bold tracking-tight'
+                >
+                  {title}
+                </h2>
+                <p class='m-0 mb-2 text-site-muted'>{description}</p>
+                <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
+                  View at {merchant} <span aria-hidden='true'>↗</span>
+                </span>
+              </div>
+            </a>
+          </li>
+        )
+      )}
     </ul>
   </section>
 </Layout>

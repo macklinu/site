@@ -2,6 +2,8 @@ import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 
+import { wishlistEntryPattern, wishlistEntrySchema } from '~/lib/Wishlist'
+
 const documentFields = z.object({
   title: z.string().trim().min(1),
   description: z.string().trim().min(1),
@@ -97,6 +99,11 @@ const projects = defineCollection({
   }),
 })
 
+const wishlist = defineCollection({
+  loader: glob({ base: './src/data/wishlist', pattern: wishlistEntryPattern }),
+  schema: wishlistEntrySchema,
+})
+
 export const collections = {
   articles,
   notes,
@@ -105,4 +112,5 @@ export const collections = {
   places,
   placeGuides,
   projects,
+  wishlist,
 }
