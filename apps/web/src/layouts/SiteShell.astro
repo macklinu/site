@@ -91,7 +91,7 @@ const includeAnalytics = import.meta.env.PROD
   </head>
 
   <body class='m-0 min-w-80 overflow-x-clip bg-site-paper font-body text-base leading-[1.6] text-site-ink [text-rendering:optimizeLegibility]'>
-    <header class='mx-auto flex w-[min(100%-3rem,84rem)] items-center justify-between gap-2 border-b border-site-ink py-3 font-mono text-[0.8125rem] tabular-nums max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
+    <header class='mx-auto flex w-[min(100%-3rem,84rem)] items-center justify-between border-b border-site-ink py-3 font-mono text-[0.8125rem] tabular-nums max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
       <a
         class='inline-flex min-h-11 w-fit items-center font-semibold tracking-[-0.04em] no-underline'
         href='/'
@@ -107,29 +107,15 @@ const includeAnalytics = import.meta.env.PROD
         </span>
         Mackie
       </a>
-      <nav
-        class='flex items-center gap-2 whitespace-nowrap max-handset:gap-1 max-handset:text-xs'
-        aria-label='Primary navigation'
-      >
+      <nav class='flex gap-2 max-handset:gap-1' aria-label='Primary navigation'>
         <a
-          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-0'
+          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-1'
           href='/about'
         >
           About
         </a>
         <a
-          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-0'
-          href='/wishlist'
-          aria-current={
-            Astro.url.pathname.replace(/\/$/, '') === '/wishlist'
-              ? 'page'
-              : undefined
-          }
-        >
-          Wish list
-        </a>
-        <a
-          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-0'
+          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-1'
           href='https://github.com/macklinu'
           target='_blank'
           rel='noopener noreferrer'
