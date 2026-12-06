@@ -35,14 +35,15 @@ const wishes = (await getCollection('wishlist')).sort(
         ({ id, data: { title, description, merchant, url, image } }) => (
           <li>
             <a
-              class='group flex h-full flex-col border border-site-line bg-site-paper text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none'
+              class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
               href={url}
               aria-labelledby={id}
             >
-              <div class='relative aspect-[4/3] border-b border-site-line bg-white'>
+              <div class='relative aspect-[4/3] border-b border-site-line'>
                 <Image
-                  class='absolute inset-0 size-full object-contain'
+                  class='absolute inset-0 m-auto size-3/4 object-contain'
                   src={image}
+                  format='png'
                   alt=''
                 />
               </div>
