@@ -55,8 +55,8 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
 ---
 
 <Layout description='A personal wiki by Mackie Underdown.'>
-  <div class='py-12 pb-32'>
-    <header class='py-6 pb-18'>
+  <div class='py-12 pb-32 max-handset:pt-8 max-handset:pb-20'>
+    <header class='py-6 pb-8 max-handset:pt-2 max-handset:pb-4'>
       <div class='min-w-0'>
         <p class='m-0 font-mono text-xs leading-[1.35] tracking-[0.06em] text-site-muted'>
           Personal wiki
@@ -65,9 +65,28 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
           Mackie Underdown
         </h1>
       </div>
+      <nav aria-label='Browse the wiki' class='mt-4'>
+        <ul class='m-0 flex list-none flex-wrap gap-x-5 p-0 font-mono text-sm'>
+          {[
+            ['Posts', '#posts'],
+            ['Notes', '#notes'],
+            ['Cheatsheets', '/cheatsheets'],
+            ['Places', '#places'],
+          ].map(([label, href]) => (
+            <li>
+              <a
+                class='inline-flex min-h-11 items-center underline decoration-site-muted underline-offset-4 hover:decoration-site-ink'
+                href={href}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
 
-    <section class='py-18' aria-labelledby='featured-title'>
+    <section class='py-18 max-handset:py-8' aria-labelledby='featured-title'>
       <a
         class='grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-4 border-y-2 border-site-ink px-4 py-6 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
         href={`/places/${featuredGuide.id}`}
@@ -92,7 +111,7 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         </span>
       </a>
     </section>
-    <section class='py-18' aria-labelledby='selected-title'>
+    <section class='py-18 max-handset:py-8' aria-labelledby='selected-title'>
       <header class='mb-6 min-w-0'>
         <h2
           id='selected-title'
@@ -129,7 +148,11 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
       </ol>
     </section>
 
-    <section class='py-18' id='recent' aria-labelledby='recent-title'>
+    <section
+      class='py-18 max-handset:py-8'
+      id='recent'
+      aria-labelledby='recent-title'
+    >
       <header class='mb-6 min-w-0'>
         <h2
           id='recent-title'
@@ -161,7 +184,7 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
       </ol>
     </section>
 
-    <section class='py-18' aria-labelledby='cheatsheets-title'>
+    <section class='py-18 max-handset:py-8' aria-labelledby='cheatsheets-title'>
       <a
         class='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-y-2 border-site-ink p-4 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
         href='/cheatsheets'
@@ -183,7 +206,11 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
       </a>
     </section>
 
-    <section class='py-18' id='work' aria-labelledby='work-title'>
+    <section
+      class='py-18 max-handset:py-8'
+      id='work'
+      aria-labelledby='work-title'
+    >
       <header class='mb-6 min-w-0'>
         <h2
           id='work-title'
@@ -221,7 +248,11 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
       </ul>
     </section>
 
-    <section class='py-18' id='archive' aria-labelledby='archive-title'>
+    <section
+      class='py-18 max-handset:py-8'
+      id='archive'
+      aria-labelledby='archive-title'
+    >
       <header class='mb-6 min-w-0'>
         <h2
           id='archive-title'
@@ -231,10 +262,10 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         </h2>
       </header>
       <div class='grid gap-8 sm:grid-cols-2 sm:items-start'>
-        <section aria-labelledby='posts-index-title'>
+        <section aria-labelledby='posts'>
           <h3
-            id='posts-index-title'
-            class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
+            id='posts'
+            class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
           >
             Posts
           </h3>
@@ -259,10 +290,10 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         </section>
 
         <div class='grid content-start gap-8'>
-          <section aria-labelledby='notes-index-title'>
+          <section aria-labelledby='notes'>
             <h3
-              id='notes-index-title'
-              class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
+              id='notes'
+              class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
             >
               Notes
             </h3>
@@ -286,10 +317,10 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
             </ul>
           </section>
 
-          <section aria-labelledby='places-index-title'>
+          <section aria-labelledby='places'>
             <h3
-              id='places-index-title'
-              class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
+              id='places'
+              class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
             >
               Places
             </h3>

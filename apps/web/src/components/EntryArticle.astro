@@ -1,4 +1,5 @@
 ---
+import type { MarkdownHeading } from 'astro'
 import { DateTime } from 'effect'
 
 import EntryKindBadge from '~/components/EntryKindBadge.astro'
@@ -10,9 +11,11 @@ interface Props {
   kind: EntryKind
   date: DateTime.Utc
   updatedAt?: DateTime.Utc
+  sections: readonly Pick<MarkdownHeading, 'text' | 'slug'>[]
+  related: readonly { href: string; title: string }[]
 }
 
-const { title, kind, date, updatedAt } = Astro.props
+const { title, kind, date, updatedAt, sections, related } = Astro.props
 ---
 
 <article class='m-0 w-full max-w-[38rem] pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
@@ -37,7 +40,57 @@ const { title, kind, date, updatedAt } = Astro.props
       </div>
     </div>
   </header>
+  {sections.length >= 3 && (
+    <nav
+      class='mb-10 border-l-2 border-site-line pl-4'
+      aria-labelledby='entry-contents'
+    >
+      <h2
+        id='entry-contents'
+        class='m-0 font-mono text-xs font-semibold tracking-[0.06em]'
+      >
+        On this page
+      </h2>
+      <ul class='m-0 mt-2 list-none p-0'>
+        {sections.map(({ slug, text }) => (
+          <li>
+            <a
+              class='inline-flex min-h-8 items-center py-1 text-sm leading-snug underline decoration-site-muted underline-offset-4 hover:decoration-site-ink'
+              href={`#${slug}`}
+            >
+              {text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
   <div class='prose max-w-[38rem] font-body text-[1.0625rem] leading-7 text-site-ink'>
     <slot />
   </div>
+  {related.length > 0 && (
+    <section
+      class='mt-12 border-t-2 border-site-ink pt-5'
+      aria-labelledby='entry-related'
+    >
+      <h2
+        id='entry-related'
+        class='m-0 font-display text-2xl font-bold leading-tight'
+      >
+        Related entries
+      </h2>
+      <ul class='m-0 mt-2 list-none p-0'>
+        {related.map(({ href, title }) => (
+          <li>
+            <a
+              class='inline-flex min-h-11 items-center py-2 text-sm leading-snug underline decoration-site-muted underline-offset-4 hover:decoration-site-ink'
+              href={href}
+            >
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </article>

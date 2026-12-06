@@ -12,20 +12,36 @@ export const getStaticPaths = () =>
     Effect.gen(function* () {
       const entryService = yield* EntryService.EntryService
       const routes = yield* entryService.listContentRoutes()
+      const titlesByHref = new Map<string, string>(
+        routes.map(({ kind, entry }) => [
+          `/${kind}/${entry.id}`,
+          entry.data.title,
+        ])
+      )
 
-      return routes.map((route) => ({
-        params: { kind: route.kind, slug: route.entry.id },
+      return routes.map(({ kind, entry }) => ({
+        params: { kind, slug: entry.id },
         props: {
-          entry: route.entry,
-          kind: route.kind,
+          entry,
+          kind,
+          related: entry.data.related.map((href) => {
+            const title = titlesByHref.get(href)
+            if (title === undefined) {
+              throw new Error(
+                `Unknown related entry "${href}" on /${kind}/${entry.id}`
+              )
+            }
+            return { href, title }
+          }),
         },
       }))
     }).pipe(Effect.provide(EntryService.layer))
   )
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const { entry, kind } = Astro.props
-const { Content } = await render(entry)
+const { entry, kind, related } = Astro.props
+const { Content, headings } = await render(entry)
+const sections = headings.filter(({ depth }) => depth === 2)
 const publicationDate = DateTime.makeUnsafe(entry.data.date)
 const updatedAt = entry.data.updatedAt
   ? DateTime.makeUnsafe(entry.data.updatedAt)
@@ -49,6 +65,8 @@ const ogImage = new URL(
     kind={entry.data.kind}
     date={publicationDate}
     updatedAt={updatedAt}
+    sections={sections}
+    related={related}
   >
     <Content />
   </EntryArticle>
