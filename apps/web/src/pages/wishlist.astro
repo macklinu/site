@@ -6,7 +6,9 @@ import Layout from '~/Layout.astro'
 const description = 'A few things I’d be happy to unwrap.'
 
 const wishes = (await getCollection('wishlist')).sort(
-  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)
+  (a, b) =>
+    a.data.title.localeCompare(b.data.title, 'en') ||
+    a.id.localeCompare(b.id, 'en')
 )
 ---
 

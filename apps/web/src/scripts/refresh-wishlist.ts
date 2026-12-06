@@ -42,10 +42,10 @@ const refreshWishlist = Effect.fn('Wishlist.refreshImages')(function* () {
   const entries = yield* Effect.forEach(names, (name) =>
     readEntry({ name, filePath: path.join(directory, name) }),
   )
-  const entriesByUrl = Map.groupBy(entries, ({ data }) => data.url)
+  const entriesByImageSource = Map.groupBy(entries, ({ data }) => data.imageSource ?? data.url)
 
   yield* Effect.forEach(
-    entriesByUrl,
+    entriesByImageSource,
     ([url, matchingEntries]) =>
       Effect.gen(function* () {
         const image = yield* fetchPreviewImage(url).pipe(
