@@ -2,6 +2,8 @@
 date: '2024-10-09'
 title: 'Deploying a Hono API to Cloudflare Workers using SST'
 description: 'Deploy a Hono API to Cloudflare Workers with SST.'
+related:
+  - /notes/ci-and-deployment-with-alchemy
 ---
 
 First, install SST.
