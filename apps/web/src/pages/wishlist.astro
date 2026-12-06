@@ -32,7 +32,18 @@ const wishes = (await getCollection('wishlist')).sort(
       role='list'
     >
       {wishes.map(
-        ({ id, data: { title, description, merchant, url, image } }) => (
+        ({
+          id,
+          data: {
+            title,
+            description,
+            merchant,
+            url,
+            image,
+            imageAlt,
+            lightImageInset,
+          },
+        }) => (
           <li>
             <a
               class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
@@ -41,10 +52,15 @@ const wishes = (await getCollection('wishlist')).sort(
             >
               <div class='relative aspect-[4/3] border-b border-site-line'>
                 <Image
-                  class='absolute inset-0 m-auto size-3/4 object-contain'
+                  class:list={[
+                    'absolute inset-0 m-auto object-contain',
+                    lightImageInset
+                      ? 'h-auto max-h-3/4 w-3/4 px-[6%] py-3 dark:bg-neutral-100'
+                      : 'size-3/4',
+                  ]}
                   src={image}
                   format='png'
-                  alt=''
+                  alt={imageAlt ?? ''}
                 />
               </div>
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>

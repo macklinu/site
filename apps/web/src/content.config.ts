@@ -106,6 +106,8 @@ const wishlist = defineCollection({
       merchant: z.string().trim().min(1),
       url: z.url({ protocol: /^https$/ }),
       image: image(),
+      imageAlt: z.string().trim().min(1).optional(),
+      lightImageInset: z.boolean().default(false),
     }),
 })
 
