@@ -3,5 +3,7 @@ description: >-
   The Professional Classic Type-S in white and gray with stamped keys. More room on my desk sounds good.
 merchant: HHKB
 url: https://hhkeyboard.us/hhkb/pro-classic-type-s/white-stamped
-image: ../../assets/wishlist/hhkb.png
-imageAlt: Compact keyboard with light letter keys and darker modifier keys.
+image:
+  src: ../../assets/wishlist/hhkb.png
+  kind: informative
+  alt: Compact keyboard with light letter keys and darker modifier keys.

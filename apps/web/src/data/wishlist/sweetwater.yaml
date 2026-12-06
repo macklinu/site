@@ -2,5 +2,7 @@ title: Sweetwater gift card
 description: This is where I buy most of my music equipment online.
 merchant: Sweetwater
 url: https://www.sweetwater.com/shop/gift-cards
-image: ../../assets/wishlist/sweetwater.png
-lightImageInset: true
+image:
+  src: ../../assets/wishlist/sweetwater.png
+  kind: decorative
+  treatment: light-inset-in-dark-mode

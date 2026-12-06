@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets'
-import { getCollection } from 'astro:content'
+import { type CollectionEntry, getCollection } from 'astro:content'
+import { Match } from 'effect'
 import Layout from '~/Layout.astro'
 
 const description = 'A few things I’d be happy to unwrap.'
@@ -9,6 +10,17 @@ const wishes = (await getCollection('wishlist')).sort(
   (a, b) =>
     a.data.title.localeCompare(b.data.title, 'en') ||
     a.id.localeCompare(b.id, 'en')
+)
+
+type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
+
+const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
+  Match.when('plain', () => 'size-3/4'),
+  Match.when(
+    'light-inset-in-dark-mode',
+    () => 'h-auto max-h-3/4 w-3/4 px-[6%] py-3 dark:bg-neutral-100'
+  ),
+  Match.exhaustive
 )
 ---
 
@@ -32,18 +44,7 @@ const wishes = (await getCollection('wishlist')).sort(
       role='list'
     >
       {wishes.map(
-        ({
-          id,
-          data: {
-            title,
-            description,
-            merchant,
-            url,
-            image,
-            imageAlt,
-            lightImageInset,
-          },
-        }) => (
+        ({ id, data: { title, description, merchant, url, image } }) => (
           <li>
             <a
               class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
@@ -54,13 +55,11 @@ const wishes = (await getCollection('wishlist')).sort(
                 <Image
                   class:list={[
                     'absolute inset-0 m-auto object-contain',
-                    lightImageInset
-                      ? 'h-auto max-h-3/4 w-3/4 px-[6%] py-3 dark:bg-neutral-100'
-                      : 'size-3/4',
+                    imageTreatmentClass(image.treatment),
                   ]}
-                  src={image}
+                  src={image.src}
                   format='png'
-                  alt={imageAlt ?? ''}
+                  alt={image.kind === 'informative' ? image.alt : ''}
                 />
               </div>
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>

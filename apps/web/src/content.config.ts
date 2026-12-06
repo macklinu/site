@@ -99,16 +99,26 @@ const projects = defineCollection({
 
 const wishlist = defineCollection({
   loader: glob({ base: './src/data/wishlist', pattern: '*.yaml' }),
-  schema: ({ image }) =>
-    z.object({
+  schema: ({ image }) => {
+    const imageFields = z.strictObject({
+      src: image(),
+      treatment: z.enum(['plain', 'light-inset-in-dark-mode']).default('plain'),
+    })
+
+    return z.strictObject({
       title: z.string().trim().min(1),
       description: z.string().trim().min(1),
       merchant: z.string().trim().min(1),
       url: z.url({ protocol: /^https$/ }),
-      image: image(),
-      imageAlt: z.string().trim().min(1).optional(),
-      lightImageInset: z.boolean().default(false),
-    }),
+      image: z.discriminatedUnion('kind', [
+        imageFields.extend({ kind: z.literal('decorative') }),
+        imageFields.extend({
+          kind: z.literal('informative'),
+          alt: z.string().trim().min(1),
+        }),
+      ]),
+    })
+  },
 })
 
 export const collections = {
