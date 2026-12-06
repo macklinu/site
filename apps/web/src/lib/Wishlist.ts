@@ -10,6 +10,6 @@ export const wishlistEntrySchema = z.object({
   merchant: z.string().trim().min(1),
   url: httpsUrl,
   icon: z.string().trim().min(1),
-  order: z.int().nonnegative(),
+  imageSource: httpsUrl.optional(),
   image: httpsUrl.optional(),
 })
