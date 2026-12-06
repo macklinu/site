@@ -305,6 +305,25 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
             </ul>
           </section>
 
+          <section aria-labelledby='lists-index-title'>
+            <h3
+              id='lists-index-title'
+              class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
+            >
+              Lists
+            </h3>
+            <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
+              <li class='border-b border-site-line'>
+                <a
+                  class='grid px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
+                  href='/wishlist'
+                >
+                  Wish list
+                </a>
+              </li>
+            </ul>
+          </section>
+
           {demoEntries.length > 0 && (
             <section aria-labelledby='demos-index-title'>
               <h3
