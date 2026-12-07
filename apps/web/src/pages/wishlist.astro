@@ -1,11 +1,12 @@
 ---
 import { Image } from 'astro:assets'
 import { type CollectionEntry, getCollection } from 'astro:content'
-import { Match } from 'effect'
+import { Array, Match, Order } from 'effect'
 import Layout from '~/Layout.astro'
 import { formatFullDate } from '~/lib/DateFormat'
 
-const description = 'A few things I’d be happy to unwrap.'
+const description =
+  'A list of various things I would love to buy or receive as gifts.'
 
 const wishes = (await getCollection('wishlist')).sort(
   (a, b) =>
@@ -13,14 +14,13 @@ const wishes = (await getCollection('wishlist')).sort(
     a.id.localeCompare(b.id, 'en')
 )
 
-let latestUpdate: string | undefined
-for (const {
-  data: { updatedAt },
-} of wishes) {
-  if (latestUpdate === undefined || updatedAt > latestUpdate) {
-    latestUpdate = updatedAt
-  }
-}
+const byUpdatedAt = Order.mapInput(
+  Order.String,
+  (wish: CollectionEntry<'wishlist'>) => wish.data.updatedAt
+)
+const latestUpdate = Array.isArrayNonEmpty(wishes)
+  ? Array.max(wishes, byUpdatedAt).data.updatedAt
+  : undefined
 
 type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
 
