@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 import { type CollectionEntry, getCollection } from 'astro:content'
 import { Match } from 'effect'
 import Layout from '~/Layout.astro'
+import { formatFullDate } from '~/lib/DateFormat'
 
 const description = 'A few things I’d be happy to unwrap.'
 
@@ -11,6 +12,15 @@ const wishes = (await getCollection('wishlist')).sort(
     a.data.title.localeCompare(b.data.title, 'en') ||
     a.id.localeCompare(b.id, 'en')
 )
+
+let latestUpdate: string | undefined
+for (const {
+  data: { updatedAt },
+} of wishes) {
+  if (latestUpdate === undefined || updatedAt > latestUpdate) {
+    latestUpdate = updatedAt
+  }
+}
 
 type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
 
@@ -37,6 +47,14 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
         Wish list
       </h1>
       <p class='mt-4 text-lg leading-[1.5] text-site-muted'>{description}</p>
+      {latestUpdate && (
+        <p class='mt-2 font-mono text-sm text-site-muted'>
+          Last updated{' '}
+          <time datetime={latestUpdate}>
+            {formatFullDate(Date.parse(latestUpdate))}
+          </time>
+        </p>
+      )}
     </header>
 
     <ul
@@ -69,7 +87,9 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                 >
                   {title}
                 </h2>
-                <p class='m-0 mb-2 text-site-muted'>{description}</p>
+                {description && (
+                  <p class='m-0 mb-2 text-site-muted'>{description}</p>
+                )}
                 <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
                   View at {merchant} <span aria-hidden='true'>↗</span>
                 </span>

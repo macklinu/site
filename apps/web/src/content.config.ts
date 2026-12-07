@@ -107,9 +107,10 @@ const wishlist = defineCollection({
 
     return z.strictObject({
       title: z.string().trim().min(1),
-      description: z.string().trim().min(1),
+      description: z.string().trim().min(1).optional(),
       merchant: z.string().trim().min(1),
       url: z.url({ protocol: /^https$/ }),
+      updatedAt: z.iso.date(),
       image: z.discriminatedUnion('kind', [
         imageFields.extend({ kind: z.literal('decorative') }),
         imageFields.extend({
