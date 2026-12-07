@@ -1,0 +1,8 @@
+title: Coffeehaus gift card
+merchant: Coffeehaus
+description: My favorite roaster in Detroit. I'm already on a subscription plan so I'd think of you every time I make a fresh pot.
+url: https://coffeeha.us/product?handle=gift-card
+updatedAt: '2026-12-06'
+image:
+  src: ../../assets/wishlist/coffeehaus.png
+  kind: decorative

@@ -97,6 +97,31 @@ const projects = defineCollection({
   }),
 })
 
+const wishlist = defineCollection({
+  loader: glob({ base: './src/data/wishlist', pattern: '*.yaml' }),
+  schema: ({ image }) => {
+    const imageFields = z.strictObject({
+      src: image(),
+      treatment: z.enum(['plain', 'light-inset-in-dark-mode']).default('plain'),
+    })
+
+    return z.strictObject({
+      title: z.string().trim().min(1),
+      description: z.string().trim().min(1).optional(),
+      merchant: z.string().trim().min(1),
+      url: z.url({ protocol: /^https$/ }),
+      updatedAt: z.iso.date(),
+      image: z.discriminatedUnion('kind', [
+        imageFields.extend({ kind: z.literal('decorative') }),
+        imageFields.extend({
+          kind: z.literal('informative'),
+          alt: z.string().trim().min(1),
+        }),
+      ]),
+    })
+  },
+})
+
 export const collections = {
   articles,
   notes,
@@ -105,4 +130,5 @@ export const collections = {
   places,
   placeGuides,
   projects,
+  wishlist,
 }

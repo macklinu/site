@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets'
+import { type CollectionEntry, getCollection } from 'astro:content'
+import { Array, Match, Order } from 'effect'
+import Layout from '~/Layout.astro'
+import { formatFullDate } from '~/lib/DateFormat'
+
+const description =
+  'A list of various things I would love to buy or receive as gifts.'
+
+const wishes = (await getCollection('wishlist')).sort(
+  (a, b) =>
+    a.data.title.localeCompare(b.data.title, 'en') ||
+    a.id.localeCompare(b.id, 'en')
+)
+
+const byUpdatedAt = Order.mapInput(
+  Order.String,
+  (wish: CollectionEntry<'wishlist'>) => wish.data.updatedAt
+)
+const latestUpdate = Array.isArrayNonEmpty(wishes)
+  ? Array.max(wishes, byUpdatedAt).data.updatedAt
+  : undefined
+
+type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
+
+const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
+  Match.when('plain', () => 'size-3/4'),
+  Match.when(
+    'light-inset-in-dark-mode',
+    () => 'h-auto max-h-3/4 w-3/4 px-[6%] py-3 dark:bg-neutral-100'
+  ),
+  Match.exhaustive
+)
+---
+
+<Layout title='Wish list' description={description}>
+  <section
+    class='mx-auto w-full max-w-6xl pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'
+    aria-labelledby='wishlist-title'
+  >
+    <header class='mb-6 border-b-2 border-site-ink pb-6'>
+      <h1
+        id='wishlist-title'
+        class='m-0 font-display text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em]'
+      >
+        Wish list
+      </h1>
+      <p class='mt-4 text-lg leading-[1.5] text-site-muted'>{description}</p>
+      {latestUpdate && (
+        <p class='mt-2 font-mono text-sm text-site-muted'>
+          Last updated{' '}
+          <time datetime={latestUpdate}>
+            {formatFullDate(Date.parse(latestUpdate))}
+          </time>
+        </p>
+      )}
+    </header>
+
+    <ul
+      class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
+      role='list'
+    >
+      {wishes.map(
+        ({ id, data: { title, description, merchant, url, image } }) => (
+          <li>
+            <a
+              class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
+              href={url}
+              aria-labelledby={id}
+            >
+              <div class='relative aspect-[4/3] border-b border-site-line'>
+                <Image
+                  class:list={[
+                    'absolute inset-0 m-auto object-contain',
+                    imageTreatmentClass(image.treatment),
+                  ]}
+                  src={image.src}
+                  format='png'
+                  alt={image.kind === 'informative' ? image.alt : ''}
+                />
+              </div>
+              <div class='flex flex-1 flex-col items-start gap-3 p-5'>
+                <h2
+                  id={id}
+                  class='m-0 font-display text-2xl leading-tight font-bold tracking-tight'
+                >
+                  {title}
+                </h2>
+                {description && (
+                  <p class='m-0 mb-2 text-site-muted'>{description}</p>
+                )}
+                <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
+                  View at {merchant} <span aria-hidden='true'>↗</span>
+                </span>
+              </div>
+            </a>
+          </li>
+        )
+      )}
+    </ul>
+  </section>
+</Layout>
