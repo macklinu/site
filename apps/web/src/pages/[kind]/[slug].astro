@@ -13,10 +13,7 @@ export const getStaticPaths = () =>
       const entryService = yield* EntryService.EntryService
       const routes = yield* entryService.listContentRoutes()
       const titlesByHref = new Map<string, string>(
-        routes.map(({ kind, entry }) => [
-          `/${kind}/${entry.id}`,
-          entry.data.title,
-        ])
+        routes.map(({ href, entry }) => [href, entry.data.title])
       )
 
       return routes.map(({ kind, entry }) => ({

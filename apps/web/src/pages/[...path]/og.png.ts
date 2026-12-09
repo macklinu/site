@@ -54,9 +54,9 @@ export const getStaticPaths = (async () => {
 
   return [
     ...pageImages,
-    ...routes.map(({ kind, entry }) =>
+    ...routes.map(({ href, entry }) =>
       imagePath({
-        pathname: `/${kind}/${entry.id}`,
+        pathname: href,
         entry: {
           title: entry.data.title,
           description: entry.data.description,

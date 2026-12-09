@@ -14,21 +14,12 @@ export type Entry = {
   readonly href: string
 }
 
-type EntrySource = {
-  readonly id: string
-  readonly data: {
-    readonly title: string
-    readonly description: string
-    readonly date: string
-    readonly topics: readonly string[]
-  }
-}
-
-type ContentRoute =
+type ContentRoute = { readonly href: string } & (
   | { readonly kind: 'posts'; readonly entry: CollectionEntry<'articles'> }
   | { readonly kind: 'notes'; readonly entry: CollectionEntry<'notes'> }
   | { readonly kind: 'demos'; readonly entry: CollectionEntry<'demos'> }
   | { readonly kind: 'guides'; readonly entry: CollectionEntry<'guides'> }
+)
 
 type RssItem = {
   readonly title: string
@@ -48,14 +39,16 @@ export class EntryService extends Context.Service<EntryService, EntryServiceShap
   '@mackie/EntryService',
 ) {}
 
-type EntryProjection = {
-  readonly entry: EntrySource
-  readonly kind: EntryKind
-  readonly href: string
-}
-
-const toEntry = ({ entry, kind, href }: EntryProjection): Entry => ({
+const routesFor = <const Kind extends ContentRoute['kind'], Source extends ContentRoute['entry']>({
   kind,
+  entries,
+}: {
+  kind: Kind
+  entries: readonly Source[]
+}) => entries.map((entry) => ({ kind, entry, href: `/${kind}/${entry.id}` }))
+
+const toEntry = ({ entry, href }: ContentRoute): Entry => ({
+  kind: entry.data.kind,
   title: entry.data.title,
   slug: entry.id,
   description: entry.data.description,
@@ -87,30 +80,29 @@ export const layer = Layer.sync(EntryService, () => {
     )
   })
 
-  const list = Effect.fn('EntryService.list')(function* () {
-    const { articles, notes, demos, guides } = yield* loadCollections()
-
-    return [
-      ...articles.map((entry) => toEntry({ entry, kind: 'article', href: `/posts/${entry.id}` })),
-      ...notes.map((entry) => toEntry({ entry, kind: 'note', href: `/notes/${entry.id}` })),
-      ...demos.map((entry) => toEntry({ entry, kind: 'demo', href: `/demos/${entry.id}` })),
-      ...guides.map((entry) => toEntry({ entry, kind: 'guide', href: `/guides/${entry.id}` })),
-    ].sort(
-      (left, right) =>
-        right.publicationDate.epochMilliseconds - left.publicationDate.epochMilliseconds,
-    )
-  })
-
   const listContentRoutes = Effect.fn('EntryService.listContentRoutes')(function* () {
     const { articles, notes, demos, guides } = yield* loadCollections()
 
     return [
-      ...articles.map((entry) => ({ kind: 'posts' as const, entry })),
-      ...notes.map((entry) => ({ kind: 'notes' as const, entry })),
-      ...demos.map((entry) => ({ kind: 'demos' as const, entry })),
-      ...guides.map((entry) => ({ kind: 'guides' as const, entry })),
+      ...routesFor({ kind: 'posts', entries: articles }),
+      ...routesFor({ kind: 'notes', entries: notes }),
+      ...routesFor({ kind: 'demos', entries: demos }),
+      ...routesFor({ kind: 'guides', entries: guides }),
     ]
   })
+
+  const list = Effect.fn('EntryService.list')(() =>
+    listContentRoutes().pipe(
+      Effect.map((routes) =>
+        routes
+          .map(toEntry)
+          .sort(
+            (left, right) =>
+              right.publicationDate.epochMilliseconds - left.publicationDate.epochMilliseconds,
+          ),
+      ),
+    ),
+  )
 
   const listRssItems = Effect.fn('EntryService.listRssItems')(function* () {
     const entries = yield* list()
