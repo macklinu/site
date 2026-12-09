@@ -1,11 +1,11 @@
 ---
 import Layout from '~/Layout.astro'
+import { staticPageMetadata } from '~/lib/PageMetadata'
+
+const { title, description } = staticPageMetadata['/cheatsheets']
 ---
 
-<Layout
-  title='Cheatsheets'
-  description='Printable references for the tools I use.'
->
+<Layout title={title} description={description} ogImage>
   <section
     class='w-full max-w-[38rem] pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'
     aria-labelledby='cheatsheets-title'
@@ -15,10 +15,10 @@ import Layout from '~/Layout.astro'
         id='cheatsheets-title'
         class='m-0 min-w-0 font-display text-[clamp(2.6rem,5vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.045em] [overflow-wrap:anywhere]'
       >
-        Cheatsheets
+        {title}
       </h1>
       <p class='m-0 mt-4 text-lg leading-[1.5] text-site-muted'>
-        Printable references for the tools I use.
+        {description}
       </p>
     </header>
     <ul class='m-0 list-none border-t-2 border-site-ink p-0'>

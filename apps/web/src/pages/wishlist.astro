@@ -4,9 +4,9 @@ import { type CollectionEntry, getCollection } from 'astro:content'
 import { Array, Match, Order } from 'effect'
 import Layout from '~/Layout.astro'
 import { formatFullDate } from '~/lib/DateFormat'
-import { wishlistMetadata } from '~/lib/Wishlist'
+import { staticPageMetadata } from '~/lib/PageMetadata'
 
-const { title, description } = wishlistMetadata
+const { title, description } = staticPageMetadata['/wishlist']
 
 const wishes = (await getCollection('wishlist')).sort(
   (a, b) =>
@@ -34,7 +34,7 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
 )
 ---
 
-<Layout title={title} description={description} ogImage='/wishlist/og.png'>
+<Layout title={title} description={description} ogImage>
   <section
     class='mx-auto w-full max-w-6xl pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'
     aria-labelledby='wishlist-title'

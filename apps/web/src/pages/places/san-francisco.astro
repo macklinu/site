@@ -24,16 +24,12 @@ const places = placeEntries
     description: body?.trim() ?? '',
   }))
   .sort((left, right) => left.title.localeCompare(right.title))
-const ogImage = new URL(
-  '/places/san-francisco/og.png',
-  import.meta.env.SITE
-).toString()
 ---
 
 <PlacesLayout
   title={guide.data.title}
   description={guide.data.description}
-  ogImage={ogImage}
+  ogImage
 >
   <article class='sf-page w-full py-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
     <header class='max-w-[48rem] border-b-2 border-site-ink pb-8'>

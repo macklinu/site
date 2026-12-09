@@ -5,6 +5,7 @@ import EntryKindBadge from '~/components/EntryKindBadge.astro'
 import Layout from '~/Layout.astro'
 import { formatFullDate } from '~/lib/DateFormat'
 import * as EntryService from '~/lib/EntryService'
+import { staticPageMetadata } from '~/lib/PageMetadata'
 import * as ProjectService from '~/lib/ProjectService'
 import * as PlaceService from '~/lib/PlaceService'
 
@@ -54,7 +55,7 @@ const noteEntries = entries.filter((entry) => entry.kind === 'note')
 const demoEntries = entries.filter((entry) => entry.kind === 'demo')
 ---
 
-<Layout description='A personal wiki by Mackie Underdown.'>
+<Layout {...staticPageMetadata['/']} ogImage>
   <div class='py-12 pb-32 max-handset:pt-8 max-handset:pb-20'>
     <header class='py-6 pb-8 max-handset:pt-2 max-handset:pb-4'>
       <div class='min-w-0'>

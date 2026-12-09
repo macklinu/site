@@ -3,16 +3,16 @@ import '~/styles.css'
 import SocialMetadata from '~/components/SocialMetadata.astro'
 
 interface Props {
-  title?: string
+  title: string
   description: string
-  ogImage?: string
+  ogImage?: boolean
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
 }
 
 const {
-  title = 'Mackie Underdown',
+  title,
   description,
   ogImage,
   type = 'website',
