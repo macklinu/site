@@ -2,7 +2,6 @@
 interface Props {
   title: string
   description: string
-  ogImage?: boolean
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
@@ -11,7 +10,6 @@ interface Props {
 const {
   title,
   description,
-  ogImage,
   type = 'website',
   publishedTime,
   modifiedTime,
@@ -20,12 +18,13 @@ const canonicalUrl = new URL(
   Astro.url.pathname,
   Astro.site ?? Astro.url
 ).toString()
-const imageUrl = ogImage
-  ? new URL(
-      `${Astro.url.pathname.replace(/\/$/, '')}/og.png`,
-      canonicalUrl
-    ).toString()
-  : undefined
+const imageUrl =
+  Astro.routePattern !== '/404'
+    ? new URL(
+        `${Astro.url.pathname.replace(/\/$/, '')}/og.png`,
+        canonicalUrl
+      ).toString()
+    : undefined
 ---
 
 <link rel='canonical' href={canonicalUrl} />

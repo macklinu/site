@@ -1,77 +1,71 @@
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro'
-import { Effect, Layer, Match } from 'effect'
+import { Effect, Match } from 'effect'
 
-import { cheatsheets } from '~/lib/Cheatsheets'
 import * as EntryService from '~/lib/EntryService'
 import { renderOpenGraphImageResponse } from '~/lib/OpenGraph'
-import { staticPageMetadata } from '~/lib/PageMetadata'
-import * as PlaceService from '~/lib/PlaceService'
 import { entryImage } from '~/og'
 
-const contentLabel = Match.type<EntryService.EntryKind | 'place'>().pipe(
+const contentLabel = Match.type<EntryService.EntryKind>().pipe(
   Match.when('article', () => 'Post'),
   Match.when('note', () => 'Note'),
   Match.when('demo', () => 'Demo'),
   Match.when('guide', () => 'Guide'),
-  Match.when('place', () => 'Place'),
   Match.exhaustive,
 )
 
-const imagePath = ({
-  pathname,
-  entry,
-}: {
-  pathname: string
-  entry: Parameters<typeof entryImage>[0]
-}) => ({
+type ImageEntry = Parameters<typeof entryImage>[0]
+
+const pageModules = import.meta.glob<{ getPageMetadata?: () => ImageEntry | Promise<ImageEntry> }>([
+  '../**/*.astro',
+  '!../404.astro',
+  '!../**/_*.astro',
+  '!../**/_*/**',
+])
+
+const imagePath = ({ pathname, entry }: { pathname: string; entry: ImageEntry }) => ({
   params: { path: pathname.slice(1) || undefined },
   props: { entry },
 })
 
-export const getStaticPaths = (() =>
-  Effect.runPromise(
-    Effect.gen(function* () {
-      const entryService = yield* EntryService.EntryService
-      const placeService = yield* PlaceService.PlaceService
-      const [routes, placeGuide] = yield* Effect.all(
-        [entryService.listContentRoutes(), placeService.getGuide('san-francisco')],
-        { concurrency: 'unbounded' },
-      )
+const listPageImages = () =>
+  Promise.all(
+    Object.entries(pageModules)
+      .filter(([file]) => !file.includes('['))
+      .map(async ([file, loadPage]) => {
+        const { getPageMetadata } = await loadPage()
+        if (!getPageMetadata) {
+          throw new Error(`${file} must export getPageMetadata to generate its Open Graph image`)
+        }
 
-      return [
-        ...Object.entries(staticPageMetadata).map(([pathname, entry]) =>
-          imagePath({ pathname, entry }),
-        ),
-        ...routes.map(
-          ({
-            kind,
-            entry: {
-              id,
-              data: { title, description, kind: contentKind },
-            },
-          }) =>
-            imagePath({
-              pathname: `/${kind}/${id}`,
-              entry: { title, description, label: contentLabel(contentKind) },
-            }),
-        ),
-        ...Object.entries(cheatsheets).map(([slug, sheet]) =>
-          imagePath({
-            pathname: `/cheatsheets/${slug}`,
-            entry: { ...sheet, label: 'Cheat sheet' },
-          }),
-        ),
-        imagePath({
-          pathname: `/places/${placeGuide.id}`,
-          entry: {
-            title: placeGuide.data.title,
-            description: placeGuide.data.description,
-            label: contentLabel(placeGuide.data.kind),
-          },
-        }),
-      ]
-    }).pipe(Effect.provide(Layer.mergeAll(EntryService.layer, PlaceService.layer))),
-  )) satisfies GetStaticPaths
+        const pathname = file.slice(2, -'.astro'.length).replace(/\/index$/, '') || '/'
+        return imagePath({ pathname, entry: await getPageMetadata() })
+      }),
+  )
+
+export const getStaticPaths = (async () => {
+  const [pageImages, routes] = await Promise.all([
+    listPageImages(),
+    Effect.runPromise(
+      EntryService.EntryService.use((service) => service.listContentRoutes()).pipe(
+        Effect.provide(EntryService.layer),
+      ),
+    ),
+  ])
+
+  return [
+    ...pageImages,
+    ...routes.map(({ kind, entry }) =>
+      imagePath({
+        pathname: `/${kind}/${entry.id}`,
+        entry: {
+          title: entry.data.title,
+          description: entry.data.description,
+          label: contentLabel(entry.data.kind),
+        },
+      }),
+    ),
+  ]
+}) satisfies GetStaticPaths
 
 export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = ({ props }) =>
   Effect.runPromise(renderOpenGraphImageResponse(entryImage(props.entry)))

@@ -1,11 +1,15 @@
 ---
 import Layout from '~/Layout.astro'
-import { staticPageMetadata } from '~/lib/PageMetadata'
 
-const { title, description } = staticPageMetadata['/cheatsheets']
+export const getPageMetadata = () => ({
+  title: 'Cheatsheets',
+  description: 'Printable references for the tools I use.',
+})
+
+const { title, description } = getPageMetadata()
 ---
 
-<Layout title={title} description={description} ogImage>
+<Layout {title} {description}>
   <section
     class='w-full max-w-[38rem] pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'
     aria-labelledby='cheatsheets-title'

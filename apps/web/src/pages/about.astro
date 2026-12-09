@@ -1,10 +1,14 @@
 ---
 import Layout from '~/Layout.astro'
 import { author } from '~/lib/Author'
-import { staticPageMetadata } from '~/lib/PageMetadata'
+
+export const getPageMetadata = () => ({
+  title: 'About',
+  description: author.bio,
+})
 ---
 
-<Layout {...staticPageMetadata['/about']} ogImage>
+<Layout {...getPageMetadata()}>
   <article class='m-0 w-full max-w-[38rem] pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
     <header class='mb-[clamp(2rem,4vw,3rem)] max-w-[38rem] border-b-2 border-site-ink pb-8'>
       <p class='inline-flex bg-site-green px-1 py-1 font-mono text-xs leading-[1.35] tracking-[0.04em] text-site-green-ink'>

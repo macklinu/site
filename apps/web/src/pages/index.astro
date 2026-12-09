@@ -3,11 +3,16 @@ import { DateTime, Effect, Layer } from 'effect'
 
 import EntryKindBadge from '~/components/EntryKindBadge.astro'
 import Layout from '~/Layout.astro'
+import { author } from '~/lib/Author'
 import { formatFullDate } from '~/lib/DateFormat'
 import * as EntryService from '~/lib/EntryService'
-import { staticPageMetadata } from '~/lib/PageMetadata'
 import * as ProjectService from '~/lib/ProjectService'
 import * as PlaceService from '~/lib/PlaceService'
+
+export const getPageMetadata = () => ({
+  title: author.name,
+  description: 'A personal wiki by Mackie Underdown.',
+})
 
 const {
   entries,
@@ -55,7 +60,7 @@ const noteEntries = entries.filter((entry) => entry.kind === 'note')
 const demoEntries = entries.filter((entry) => entry.kind === 'demo')
 ---
 
-<Layout {...staticPageMetadata['/']} ogImage>
+<Layout {...getPageMetadata()}>
   <div class='py-12 pb-32 max-handset:pt-8 max-handset:pb-20'>
     <header class='py-6 pb-8 max-handset:pt-2 max-handset:pb-4'>
       <div class='min-w-0'>

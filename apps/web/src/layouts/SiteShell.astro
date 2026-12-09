@@ -5,7 +5,6 @@ import SocialMetadata from '~/components/SocialMetadata.astro'
 interface Props {
   title: string
   description: string
-  ogImage?: boolean
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
@@ -14,7 +13,6 @@ interface Props {
 const {
   title,
   description,
-  ogImage,
   type = 'website',
   publishedTime,
   modifiedTime,
@@ -36,7 +34,6 @@ const includeAnalytics = import.meta.env.PROD
     <SocialMetadata
       title={title}
       description={description}
-      ogImage={ogImage}
       type={type}
       publishedTime={publishedTime}
       modifiedTime={modifiedTime}

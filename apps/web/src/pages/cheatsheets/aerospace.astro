@@ -3,9 +3,14 @@ import '~/styles.css'
 import AeroSpaceShortcutTable from '~/components/AeroSpaceShortcutTable.astro'
 import snapshot from '~/data/cheatsheets/aerospace.json'
 import SocialMetadata from '~/components/SocialMetadata.astro'
-import { cheatsheets } from '~/lib/Cheatsheets'
 
-const sheet = cheatsheets.aerospace
+export const getPageMetadata = () => ({
+  title: 'AeroSpace',
+  description: 'Printable AeroSpace keyboard cheatsheet.',
+  label: 'Cheat sheet',
+})
+
+const sheet = getPageMetadata()
 const title = `${sheet.title} cheat sheet | mackie.underdown.wiki`
 ---
 
@@ -14,7 +19,7 @@ const title = `${sheet.title} cheat sheet | mackie.underdown.wiki`
   <head>
     <meta charset='utf-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1' />
-    <SocialMetadata title={title} description={sheet.description} ogImage />
+    <SocialMetadata {title} description={sheet.description} />
     <title>{title}</title>
   </head>
   <body class='m-0 bg-site-paper font-body text-[0.9375rem] font-normal leading-[1.35] text-site-ink antialiased print:text-[10.5pt] print:leading-[1.25] print:[-webkit-print-color-adjust:exact] print:[print-color-adjust:exact]'>
