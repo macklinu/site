@@ -13,17 +13,13 @@ export const getStaticPaths = () =>
       const entryService = yield* EntryService.EntryService
       const routes = yield* entryService.listContentRoutes()
       const titlesByHref = new Map<string, string>(
-        routes.map(({ kind, entry }) => [
-          `/${kind}/${entry.id}`,
-          entry.data.title,
-        ])
+        routes.map(({ href, entry }) => [href, entry.data.title])
       )
 
       return routes.map(({ kind, entry }) => ({
         params: { kind, slug: entry.id },
         props: {
           entry,
-          kind,
           related: entry.data.related.map((href) => {
             const title = titlesByHref.get(href)
             if (title === undefined) {
@@ -39,23 +35,18 @@ export const getStaticPaths = () =>
   )
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const { entry, kind, related } = Astro.props
+const { entry, related } = Astro.props
 const { Content, headings } = await render(entry)
 const sections = headings.filter(({ depth }) => depth === 2)
 const publicationDate = DateTime.makeUnsafe(entry.data.date)
 const updatedAt = entry.data.updatedAt
   ? DateTime.makeUnsafe(entry.data.updatedAt)
   : undefined
-const ogImage = new URL(
-  `/${kind}/${entry.id}/og.png`,
-  import.meta.env.SITE
-).toString()
 ---
 
 <Layout
   title={entry.data.title}
   description={entry.data.description}
-  ogImage={ogImage}
   type='article'
   publishedTime={DateTime.formatIso(publicationDate)}
   modifiedTime={updatedAt && DateTime.formatIso(updatedAt)}
