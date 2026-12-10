@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { Icon } from 'astro-icon/components'
 import { type CollectionEntry, getCollection } from 'astro:content'
 import { Array, Match, Order } from 'effect'
 import Layout from '~/Layout.astro'
@@ -97,9 +98,10 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                 {pinned && (
                   <span
                     id={`${id}-pinned`}
-                    class='absolute top-3 left-3 bg-site-ink px-2 py-1 font-mono text-xs text-site-paper'
+                    class='absolute top-3 left-3 bg-site-ink p-1.5 text-site-paper'
                   >
-                    Pinned
+                    <Icon name='lucide:pin' class='size-4' aria-hidden='true' />
+                    <span class='sr-only'>Pinned</span>
                   </span>
                 )}
               </div>
