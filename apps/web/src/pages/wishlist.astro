@@ -124,7 +124,17 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                       View at {data.merchant} <span aria-hidden='true'>↗</span>
                     </>
                   ) : (
-                    'Email me for the Ugift code'
+                    <>
+                      Email me for the Ugift{' '}
+                      <span class='whitespace-nowrap'>
+                        code{' '}
+                        <Icon
+                          name='lucide:mail'
+                          class='inline-block size-4 align-text-bottom'
+                          aria-hidden='true'
+                        />
+                      </span>
+                    </>
                   )}
                 </span>
               </div>
