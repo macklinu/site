@@ -105,11 +105,10 @@ const wishlist = defineCollection({
       treatment: z.enum(['plain', 'light-inset-in-dark-mode']).default('plain'),
     })
 
-    return z.strictObject({
+    const wishFields = z.strictObject({
       title: z.string().trim().min(1),
       description: z.string().trim().min(1).optional(),
-      merchant: z.string().trim().min(1),
-      url: z.url({ protocol: /^https$/ }),
+      pinned: z.boolean().default(false),
       updatedAt: z.iso.date(),
       image: z.discriminatedUnion('kind', [
         imageFields.extend({ kind: z.literal('decorative') }),
@@ -119,6 +118,14 @@ const wishlist = defineCollection({
         }),
       ]),
     })
+
+    return z.union([
+      wishFields.extend({
+        merchant: z.string().trim().min(1),
+        url: z.url({ protocol: /^https$/ }),
+      }),
+      wishFields.extend({ email: z.email() }),
+    ])
   },
 })
 

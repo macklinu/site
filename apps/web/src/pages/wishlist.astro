@@ -15,6 +15,7 @@ const { title, description } = getPageMetadata()
 
 const wishes = (await getCollection('wishlist')).sort(
   (a, b) =>
+    Number(b.data.pinned) - Number(a.data.pinned) ||
     a.data.title.localeCompare(b.data.title, 'en') ||
     a.id.localeCompare(b.id, 'en')
 )
@@ -66,13 +67,22 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
       class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
       role='list'
     >
-      {wishes.map(
-        ({ id, data: { title, description, merchant, url, image } }) => (
+      {wishes.map(({ id, data }) => {
+        const { title, description, pinned, image } = data
+        const href =
+          'email' in data
+            ? `mailto:${data.email}?subject=${encodeURIComponent(title)}`
+            : data.url
+
+        return (
           <li>
             <a
               class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
-              href={url}
+              href={href}
               aria-labelledby={id}
+              aria-describedby={
+                pinned ? `${id}-pinned ${id}-action` : undefined
+              }
             >
               <div class='relative aspect-[4/3] border-b border-site-line'>
                 <Image
@@ -84,6 +94,14 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                   format='png'
                   alt={image.kind === 'informative' ? image.alt : ''}
                 />
+                {pinned && (
+                  <span
+                    id={`${id}-pinned`}
+                    class='absolute top-3 left-3 bg-site-ink px-2 py-1 font-mono text-xs text-site-paper'
+                  >
+                    Pinned
+                  </span>
+                )}
               </div>
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>
                 <h2
@@ -95,14 +113,23 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                 {description && (
                   <p class='m-0 mb-2 text-site-muted'>{description}</p>
                 )}
-                <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
-                  View at {merchant} <span aria-hidden='true'>↗</span>
+                <span
+                  id={`${id}-action`}
+                  class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'
+                >
+                  {'merchant' in data ? (
+                    <>
+                      View at {data.merchant} <span aria-hidden='true'>↗</span>
+                    </>
+                  ) : (
+                    'Email me for the Ugift code'
+                  )}
                 </span>
               </div>
             </a>
           </li>
         )
-      )}
+      })}
     </ul>
   </section>
 </Layout>
