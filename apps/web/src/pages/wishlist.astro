@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { Icon } from 'astro-icon/components'
 import { type CollectionEntry, getCollection } from 'astro:content'
 import { Array, Match, Order } from 'effect'
 import Layout from '~/Layout.astro'
@@ -15,6 +16,7 @@ const { title, description } = getPageMetadata()
 
 const wishes = (await getCollection('wishlist')).sort(
   (a, b) =>
+    Number(b.data.pinned) - Number(a.data.pinned) ||
     a.data.title.localeCompare(b.data.title, 'en') ||
     a.id.localeCompare(b.id, 'en')
 )
@@ -27,9 +29,24 @@ const latestUpdate = Array.isArrayNonEmpty(wishes)
   ? Array.max(wishes, byUpdatedAt).data.updatedAt
   : undefined
 
-type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
+type Wish = CollectionEntry<'wishlist'>['data']
 
-const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
+const wishAction = Match.type<Wish>().pipe(
+  Match.discriminatorsExhaustive('kind')({
+    merchant: ({ merchant, url }) => ({
+      href: url,
+      label: `View at ${merchant}`,
+      icon: 'lucide:arrow-up-right',
+    }),
+    email: ({ email, title }) => ({
+      href: `mailto:${email}?subject=${encodeURIComponent(title)}`,
+      label: 'Email me for details',
+      icon: 'lucide:mail',
+    }),
+  })
+)
+
+const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
   Match.when('plain', () => 'size-3/4'),
   Match.when(
     'light-inset-in-dark-mode',
@@ -66,13 +83,19 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
       class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
       role='list'
     >
-      {wishes.map(
-        ({ id, data: { title, description, merchant, url, image } }) => (
+      {wishes.map(({ id, data }) => {
+        const { title, description, pinned, image } = data
+        const { href, label, icon } = wishAction(data)
+
+        return (
           <li>
             <a
               class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
-              href={url}
+              href={href}
               aria-labelledby={id}
+              aria-describedby={
+                pinned ? `${id}-pinned ${id}-action` : undefined
+              }
             >
               <div class='relative aspect-[4/3] border-b border-site-line'>
                 <Image
@@ -84,6 +107,15 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                   format='png'
                   alt={image.kind === 'informative' ? image.alt : ''}
                 />
+                {pinned && (
+                  <span
+                    id={`${id}-pinned`}
+                    class='absolute top-3 left-3 bg-site-ink p-1.5 text-site-paper'
+                  >
+                    <Icon name='lucide:pin' class='size-4' aria-hidden='true' />
+                    <span class='sr-only'>Pinned</span>
+                  </span>
+                )}
               </div>
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>
                 <h2
@@ -95,14 +127,23 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                 {description && (
                   <p class='m-0 mb-2 text-site-muted'>{description}</p>
                 )}
-                <span class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'>
-                  View at {merchant} <span aria-hidden='true'>↗</span>
+                <span
+                  id={`${id}-action`}
+                  class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'
+                >
+                  {label}
+                  {' '}
+                  <Icon
+                    name={icon}
+                    class='inline-block size-4 align-text-bottom'
+                    aria-hidden='true'
+                  />
                 </span>
               </div>
             </a>
           </li>
         )
-      )}
+      })}
     </ul>
   </section>
 </Layout>
