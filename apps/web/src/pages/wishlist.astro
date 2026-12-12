@@ -29,9 +29,24 @@ const latestUpdate = Array.isArrayNonEmpty(wishes)
   ? Array.max(wishes, byUpdatedAt).data.updatedAt
   : undefined
 
-type WishlistImage = CollectionEntry<'wishlist'>['data']['image']
+type Wish = CollectionEntry<'wishlist'>['data']
 
-const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
+const wishAction = Match.type<Wish>().pipe(
+  Match.discriminatorsExhaustive('kind')({
+    merchant: ({ merchant, url }) => ({
+      href: url,
+      label: `View at ${merchant}`,
+      icon: 'lucide:arrow-up-right',
+    }),
+    email: ({ email, title }) => ({
+      href: `mailto:${email}?subject=${encodeURIComponent(title)}`,
+      label: 'Email me for details',
+      icon: 'lucide:mail',
+    }),
+  })
+)
+
+const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
   Match.when('plain', () => 'size-3/4'),
   Match.when(
     'light-inset-in-dark-mode',
@@ -70,10 +85,7 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
     >
       {wishes.map(({ id, data }) => {
         const { title, description, pinned, image } = data
-        const href =
-          'email' in data
-            ? `mailto:${data.email}?subject=${encodeURIComponent(title)}`
-            : data.url
+        const { href, label, icon } = wishAction(data)
 
         return (
           <li>
@@ -119,23 +131,13 @@ const imageTreatmentClass = Match.type<WishlistImage['treatment']>().pipe(
                   id={`${id}-action`}
                   class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'
                 >
-                  {'merchant' in data ? (
-                    <>
-                      View at {data.merchant} <span aria-hidden='true'>↗</span>
-                    </>
-                  ) : (
-                    <>
-                      Email me for the Ugift{' '}
-                      <span class='whitespace-nowrap'>
-                        code{' '}
-                        <Icon
-                          name='lucide:mail'
-                          class='inline-block size-4 align-text-bottom'
-                          aria-hidden='true'
-                        />
-                      </span>
-                    </>
-                  )}
+                  {label}
+                  {' '}
+                  <Icon
+                    name={icon}
+                    class='inline-block size-4 align-text-bottom'
+                    aria-hidden='true'
+                  />
                 </span>
               </div>
             </a>

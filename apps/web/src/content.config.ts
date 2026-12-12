@@ -119,12 +119,13 @@ const wishlist = defineCollection({
       ]),
     })
 
-    return z.union([
+    return z.discriminatedUnion('kind', [
       wishFields.extend({
+        kind: z.literal('merchant'),
         merchant: z.string().trim().min(1),
         url: z.url({ protocol: /^https$/ }),
       }),
-      wishFields.extend({ email: z.email() }),
+      wishFields.extend({ kind: z.literal('email'), email: z.email() }),
     ])
   },
 })
