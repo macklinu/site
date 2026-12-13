@@ -75,7 +75,6 @@ const includeAnalytics = import.meta.env.PROD
       }
     </script>
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
-    <link rel='icon' type='image/png' href='/favicon.png' />
 
     {includeAnalytics && (
       <script
@@ -88,31 +87,27 @@ const includeAnalytics = import.meta.env.PROD
   </head>
 
   <body class='m-0 min-w-80 overflow-x-clip bg-site-paper font-body text-base leading-[1.6] text-site-ink [text-rendering:optimizeLegibility]'>
-    <header class='mx-auto flex w-[min(100%-3rem,84rem)] items-center justify-between border-b border-site-ink py-3 font-mono text-[0.8125rem] tabular-nums max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
+    <header class='mx-auto flex w-[min(100%-3rem,84rem)] items-center justify-between border-b border-site-line py-3 text-sm max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
       <a
-        class='inline-flex min-h-11 w-fit items-center font-semibold tracking-[-0.04em] no-underline'
+        class='inline-flex min-h-11 w-fit items-center font-semibold no-underline hover:text-site-brand'
         href='/'
         aria-label='Mackie home'
       >
         <span
-          class='mr-2 grid size-3 place-items-center border-2 border-site-ink bg-site-paper p-px'
+          class='mr-2 size-4 bg-site-brand mask-[url(/favicon.svg)] mask-contain mask-center mask-no-repeat'
           aria-hidden='true'
-        >
-          <span class='block size-full bg-site-ink p-px'>
-            <span class='block size-full bg-site-brand'></span>
-          </span>
-        </span>
+        ></span>
         Mackie
       </a>
       <nav class='flex gap-2 max-handset:gap-1' aria-label='Primary navigation'>
         <a
-          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-1'
+          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:text-site-brand focus-visible:text-site-brand max-handset:px-1'
           href='/about'
         >
           About
         </a>
         <a
-          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-ink focus-visible:bg-site-green focus-visible:text-site-ink max-handset:px-1'
+          class='inline-flex min-h-11 items-center px-3 text-site-muted no-underline transition-colors duration-150 ease-out hover:text-site-brand focus-visible:text-site-brand max-handset:px-1'
           href='https://github.com/macklinu'
           target='_blank'
           rel='noopener noreferrer'
@@ -120,7 +115,7 @@ const includeAnalytics = import.meta.env.PROD
           GitHub ↗
         </a>
         <button
-          class='grid size-11 cursor-pointer place-items-center border border-site-line bg-transparent p-0 text-site-muted transition-colors duration-150 ease-out hover:bg-site-green hover:text-site-green-ink focus-visible:bg-site-green focus-visible:text-site-green-ink dark:border-site-blue dark:text-site-ink'
+          class='grid size-11 cursor-pointer place-items-center border border-site-line bg-transparent p-0 text-site-muted transition-colors duration-150 ease-out hover:bg-site-surface hover:text-site-brand focus-visible:text-site-brand'
           type='button'
           data-theme-toggle
           aria-label='Switch to dark mode'

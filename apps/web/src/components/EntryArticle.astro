@@ -21,23 +21,21 @@ const { title, kind, date, updatedAt, sections, related } = Astro.props
 <article class='m-0 w-full max-w-[38rem] pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
   <header class='mb-[clamp(2rem,4vw,3rem)] max-w-[38rem] border-b-2 border-site-ink pb-8'>
     <EntryKindBadge kind={kind} />
-    <h1 class="mt-4 mb-6 max-w-[13ch] font-display text-[clamp(2.6rem,5vw,4.5rem)] font-bold leading-[0.88] tracking-[-0.07em] [font-variation-settings:'opsz'_48,_'wdth'_88]">
+    <h1 class='mt-4 mb-6 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'>
       {title}
     </h1>
-    <div class="flex items-start gap-2 font-mono text-xs leading-[1.35] tracking-[0.04em] text-site-muted before:mt-2 before:h-0.5 before:w-10 before:bg-site-blue before:content-['']">
-      <div>
-        <time datetime={DateTime.formatIsoDate(date)}>
-          {formatFullDate(date.epochMilliseconds)}
-        </time>
-        {updatedAt && (
-          <span class='mt-1 block text-[0.6875rem] tracking-[0.02em]'>
-            Revised{' '}
-            <time datetime={DateTime.formatIso(updatedAt)}>
-              {formatFullDate(updatedAt.epochMilliseconds)}
-            </time>
-          </span>
-        )}
-      </div>
+    <div class='text-sm leading-snug text-site-muted'>
+      <time datetime={DateTime.formatIsoDate(date)}>
+        {formatFullDate(date.epochMilliseconds)}
+      </time>
+      {updatedAt && (
+        <span class='mt-1 block'>
+          Revised{' '}
+          <time datetime={DateTime.formatIso(updatedAt)}>
+            {formatFullDate(updatedAt.epochMilliseconds)}
+          </time>
+        </span>
+      )}
     </div>
   </header>
   {sections.length >= 3 && (
@@ -75,7 +73,7 @@ const { title, kind, date, updatedAt, sections, related } = Astro.props
     >
       <h2
         id='entry-related'
-        class='m-0 font-display text-2xl font-bold leading-tight'
+        class='m-0 font-display text-2xl leading-tight font-semibold'
       >
         Related entries
       </h2>

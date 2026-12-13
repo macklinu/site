@@ -1,4 +1,8 @@
+import heart from '/favicon.svg?raw'
+
 import silly from './assets/silly.png?inline'
+
+const roseHeart = `data:image/svg+xml;base64,${Buffer.from(heart.replace('currentColor', '#f08390')).toString('base64')}`
 
 export function entryImage({
   title,
@@ -17,9 +21,9 @@ export function entryImage({
         width: '100%',
         height: '100%',
         padding: 32,
-        backgroundColor: '#000000',
-        color: '#ffffff',
-        fontFamily: 'Inconsolata',
+        backgroundColor: '#231e20',
+        color: '#fbf4ef',
+        fontFamily: 'Archivo',
       }}
     >
       <div
@@ -27,7 +31,7 @@ export function entryImage({
           display: 'flex',
           boxSizing: 'border-box',
           width: '100%',
-          border: '4px solid #ffffff',
+          border: '1px solid #695a5d',
         }}
       >
         <div
@@ -38,40 +42,9 @@ export function entryImage({
             padding: '40px 48px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div
-              style={{
-                display: 'flex',
-                boxSizing: 'border-box',
-                width: 28,
-                height: 28,
-                padding: 4,
-                backgroundColor: '#ffffff',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  boxSizing: 'border-box',
-                  width: '100%',
-                  height: '100%',
-                  padding: 4,
-                  backgroundColor: '#000000',
-                }}
-              >
-                <div
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    backgroundColor: '#49d158',
-                  }}
-                />
-              </div>
-            </div>
-            <span style={{ fontSize: 26, fontWeight: 'bold', letterSpacing: '-0.04em' }}>
-              Mackie Underdown
-              <span style={{ fontWeight: 'normal', color: '#b8b8b8' }}> // personal wiki</span>
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img src={roseHeart} width={26} height={26} alt='' />
+            <span style={{ fontSize: 24, color: '#e4d6d5' }}>Mackie Underdown</span>
           </div>
 
           <div
@@ -85,10 +58,9 @@ export function entryImage({
             {label && (
               <span
                 style={{
-                  marginBottom: 18,
-                  color: '#b8b8b8',
-                  fontSize: 26,
-                  fontWeight: 'normal',
+                  marginBottom: 14,
+                  color: '#e4d6d5',
+                  fontSize: 22,
                 }}
               >
                 {label}
@@ -98,27 +70,20 @@ export function entryImage({
               style={{
                 maxWidth: 660,
                 margin: 0,
-                fontSize: 78,
-                fontWeight: 700,
-                lineHeight: 0.9,
-                letterSpacing: '-0.06em',
+                fontFamily: 'Source Serif 4',
+                fontSize: 72,
+                fontWeight: 600,
+                lineHeight: 1.02,
+                letterSpacing: '-0.015em',
               }}
             >
               {title}
             </h1>
-            <div
-              style={{
-                width: 112,
-                height: 8,
-                marginTop: 28,
-                backgroundColor: '#49d158',
-              }}
-            />
             <p
               style={{
                 maxWidth: 620,
                 margin: '24px 0 0',
-                color: '#b8b8b8',
+                color: '#e4d6d5',
                 fontSize: 25,
                 lineHeight: 1.35,
               }}
@@ -129,7 +94,7 @@ export function entryImage({
 
           <span
             style={{
-              color: '#b8b8b8',
+              color: '#e4d6d5',
               fontSize: 22,
               letterSpacing: '0.02em',
             }}
@@ -145,8 +110,7 @@ export function entryImage({
             flexShrink: 0,
             width: 280,
             overflow: 'hidden',
-            borderLeft: '4px solid #ffffff',
-            backgroundColor: '#000000',
+            borderLeft: '1px solid #695a5d',
           }}
         >
           <img

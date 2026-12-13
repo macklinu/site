@@ -64,13 +64,13 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
     <header class='mb-6 border-b-2 border-site-ink pb-6'>
       <h1
         id='wishlist-title'
-        class='m-0 font-display text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em]'
+        class='m-0 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'
       >
         {title}
       </h1>
       <p class='mt-4 text-lg leading-[1.5] text-site-muted'>{description}</p>
       {latestUpdate && (
-        <p class='mt-2 font-mono text-sm text-site-muted'>
+        <p class='mt-2 text-sm text-site-muted'>
           Last updated{' '}
           <time datetime={latestUpdate}>
             {formatFullDate(Date.parse(latestUpdate))}
@@ -120,7 +120,7 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>
                 <h2
                   id={id}
-                  class='m-0 font-display text-2xl leading-tight font-bold tracking-tight'
+                  class='m-0 font-display text-2xl leading-tight font-semibold'
                 >
                   {title}
                 </h2>
