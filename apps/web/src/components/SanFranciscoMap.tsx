@@ -110,15 +110,6 @@ const popupOptions = {
   padding: { top: 12, right: 12, bottom: 12, left: 12 },
 } satisfies maplibregl.PopupOptions
 
-function styleForCurrentTheme() {
-  const root = document.documentElement
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-
-  return root.dataset.theme === 'dark' || (!root.dataset.theme && prefersDark)
-    ? darkMapStyle
-    : lightMapStyle
-}
-
 const filterDefinitions: ReadonlyArray<{ kind: PlaceFilter; label: string }> = [
   { kind: 'all', label: 'All' },
   { kind: 'food', label: 'Food' },
@@ -230,10 +221,11 @@ export default function SanFranciscoMap({ places }: Props) {
   useEffect(() => {
     if (!container.current || pointPlaces.length === 0) return
 
+    const colorScheme = window.matchMedia?.('(prefers-color-scheme: dark)')
     const map = new maplibregl.Map({
       attributionControl: false,
       container: container.current,
-      style: styleForCurrentTheme(),
+      style: colorScheme?.matches ? darkMapStyle : lightMapStyle,
       center: sanFranciscoCenter,
       zoom: sanFranciscoZoom,
       cooperativeGestures: true,
@@ -298,17 +290,10 @@ export default function SanFranciscoMap({ places }: Props) {
     map.on('move', renderNeighborhoodOverlay)
     map.on('resize', renderNeighborhoodOverlay)
 
-    const updateMapStyle = () => map.setStyle(styleForCurrentTheme())
-    const themeObserver = new MutationObserver(updateMapStyle)
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    })
-    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-    const updateSystemTheme = () => {
-      if (!document.documentElement.dataset.theme) updateMapStyle()
+    const updateSystemTheme = ({ matches }: MediaQueryListEvent) => {
+      map.setStyle(matches ? darkMapStyle : lightMapStyle)
     }
-    colorScheme.addEventListener('change', updateSystemTheme)
+    colorScheme?.addEventListener('change', updateSystemTheme)
 
     const openPopup = (place: SanFranciscoPlace) => {
       const previousPopup = activePopupRef.current
@@ -424,8 +409,7 @@ export default function SanFranciscoMap({ places }: Props) {
 
     return () => {
       applyingUrlSelection = true
-      colorScheme.removeEventListener('change', updateSystemTheme)
-      themeObserver.disconnect()
+      colorScheme?.removeEventListener('change', updateSystemTheme)
       window.removeEventListener('popstate', selectPlaceFromUrl)
       map.off('move', renderNeighborhoodOverlay)
       map.off('resize', renderNeighborhoodOverlay)

@@ -37,8 +37,7 @@ export default defineConfig({
     expressiveCode({
       emitExternalStylesheet: false,
       themes: ['github-light-high-contrast', 'github-dark-high-contrast'],
-      themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
-      useDarkModeMediaQuery: false,
+      themeCssSelector: false,
       customizeTheme(theme) {
         theme.applyHueAndChromaAdjustments({
           accents: '#000000',

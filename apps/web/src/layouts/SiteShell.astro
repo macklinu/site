@@ -47,33 +47,6 @@ const includeAnalytics = import.meta.env.PROD
       title='Mackie Underdown'
       href='/rss.xml'
     />
-    <script is:inline>
-      {
-        const storageKey = 'mackie.theme'
-
-        let theme = 'light'
-
-        try {
-          const storedTheme = localStorage.getItem(storageKey)
-          if (
-            storedTheme &&
-            storedTheme !== 'dark' &&
-            storedTheme !== 'light'
-          ) {
-            localStorage.removeItem(storageKey)
-          }
-          theme =
-            storedTheme === 'dark' || storedTheme === 'light'
-              ? storedTheme
-              : matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-        } catch {}
-
-        document.documentElement.dataset.theme = theme
-        document.documentElement.style.colorScheme = theme
-      }
-    </script>
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
 
     {includeAnalytics && (
@@ -87,7 +60,7 @@ const includeAnalytics = import.meta.env.PROD
   </head>
 
   <body class='m-0 min-w-80 overflow-x-clip bg-site-paper font-body text-base leading-[1.6] text-site-ink [text-rendering:optimizeLegibility]'>
-    <header class='mx-auto flex w-[min(100%-3rem,84rem)] items-center justify-between border-b border-site-line py-3 text-sm max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
+    <header class='mx-auto w-[min(100%-3rem,84rem)] border-b border-site-line py-3 text-sm max-catalogue:w-[min(100%-3rem,48rem)] max-handset:w-[min(100%-2rem,42rem)] max-handset:py-2'>
       <a
         class='inline-flex min-h-11 w-fit items-center font-semibold no-underline hover:text-site-brand'
         href='/'
@@ -99,75 +72,7 @@ const includeAnalytics = import.meta.env.PROD
         ></span>
         Mackie
       </a>
-      <button
-        class='grid size-11 cursor-pointer place-items-center border border-site-line bg-transparent p-0 text-site-muted transition-colors duration-150 ease-out hover:bg-site-surface hover:text-site-brand focus-visible:text-site-brand'
-        type='button'
-        data-theme-toggle
-        aria-label='Switch to dark mode'
-        aria-pressed='false'
-        title='Switch to dark mode'
-      >
-        <svg
-          class='pointer-events-none size-4 fill-none stroke-current [stroke-linecap:square] [stroke-linejoin:miter] [stroke-width:1.75] dark:hidden'
-          aria-hidden='true'
-          viewBox='0 0 24 24'
-        >
-          <path d='M20.6 15.8A8.5 8.5 0 0 1 8.2 3.4 8.5 8.5 0 1 0 20.6 15.8Z' />
-        </svg>
-        <svg
-          class='pointer-events-none hidden size-4 fill-none stroke-current [stroke-linecap:square] [stroke-linejoin:miter] [stroke-width:1.75] dark:block'
-          aria-hidden='true'
-          viewBox='0 0 24 24'
-        >
-          <circle cx='12' cy='12' r='3.5' />
-          <path d='M12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6' />
-        </svg>
-      </button>
     </header>
     <slot />
-    <script is:inline>
-      {
-        const storageKey = 'mackie.theme'
-
-        const currentTheme = () =>
-          document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
-
-        const syncThemeToggle = () => {
-          const toggle = document.querySelector('[data-theme-toggle]')
-
-          if (!toggle) {
-            return
-          }
-
-          const isDark = currentTheme() === 'dark'
-          const action = isDark ? 'light' : 'dark'
-
-          toggle.setAttribute('aria-label', `Switch to ${action} mode`)
-          toggle.setAttribute('aria-pressed', String(isDark))
-          toggle.setAttribute('title', `Switch to ${action} mode`)
-
-          toggle.onclick = () => {
-            const theme = currentTheme() === 'dark' ? 'light' : 'dark'
-            const root = document.documentElement
-
-            root.classList.add('theme-switching')
-            root.dataset.theme = theme
-            root.style.colorScheme = theme
-
-            try {
-              localStorage.setItem(storageKey, theme)
-            } catch {}
-
-            requestAnimationFrame(() => {
-              root.classList.remove('theme-switching')
-            })
-
-            syncThemeToggle()
-          }
-        }
-
-        syncThemeToggle()
-      }
-    </script>
   </body>
 </html>

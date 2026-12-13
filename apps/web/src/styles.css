@@ -28,8 +28,6 @@
   --color-site-brand: var(--brand);
 }
 
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-
 :root {
   color-scheme: light;
   --paper: #fbf8f3;
@@ -52,28 +50,9 @@
   --rule-strong: 2px solid var(--ink);
   --ease-out: cubic-bezier(0.2, 0.7, 0, 1);
 }
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #181416;
-  --surface: #231e20;
-  --ink: #fbf4ef;
-  --muted: #c8bab9;
-  --line: #4a4042;
-  --blue: oklch(0.76 0 0);
-  --green: oklch(0.25 0 0);
-  --green-ink: oklch(0.94 0 0);
-  --coral: oklch(0.66 0 0);
-  --focus: oklch(0.8 0 0);
-  --amber: oklch(0.62 0 0);
-  --purple: oklch(0.56 0 0);
-  --orange: oklch(0.68 0 0);
-  --teal: oklch(0.55 0 0);
-  --transit: oklch(0.72 0 0);
-  --brand: #f08390;
-}
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root {
     color-scheme: dark;
     --paper: #181416;
     --surface: #231e20;
@@ -109,12 +88,6 @@
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
