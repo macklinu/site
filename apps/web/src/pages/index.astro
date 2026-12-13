@@ -44,18 +44,16 @@ const { entries, projects, sanFrancisco } = await Effect.runPromise(
       <h1 class='m-0 font-display text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.045em]'>
         {author.name}
       </h1>
-      <p class='mt-5 mb-0 max-w-[26ch] text-lg leading-snug text-site-muted'>
-        {author.bio}.
+      <p class='mt-5 mb-0 max-w-[34ch] text-lg leading-snug text-site-muted'>
+        {author.bio}. I write about building software at{' '}
+        <a
+          class='font-semibold text-site-ink underline decoration-site-muted underline-offset-4 hover:decoration-site-ink'
+          href='https://macklinu.dev/'
+        >
+          macklinu.dev
+        </a>
+        .
       </p>
-      <a
-        class='mt-5 inline-flex min-h-11 items-center border-b border-site-line text-sm font-semibold underline-offset-4 hover:underline'
-        href='https://macklinu.dev/'
-      >
-        Technical writing and cheat sheets{' '}
-        <span class='ml-2' aria-hidden='true'>
-          ↗
-        </span>
-      </a>
     </header>
 
     <div class='grid min-w-0 gap-8'>
