@@ -1,20 +1,18 @@
 ---
 import { DateTime, Effect, Layer } from 'effect'
 
-import EntryKindBadge from '~/components/EntryKindBadge.astro'
 import Layout from '~/Layout.astro'
 import { author } from '~/lib/Author'
-import { formatFullDate } from '~/lib/DateFormat'
 import * as EntryService from '~/lib/EntryService'
-import * as ProjectService from '~/lib/ProjectService'
 import * as PlaceService from '~/lib/PlaceService'
+import * as ProjectService from '~/lib/ProjectService'
 
 export const getPageMetadata = () => ({
   title: author.name,
-  description: 'A personal wiki by Mackie Underdown.',
+  description: 'Personal writing, places, and projects by Mackie Underdown.',
 })
 
-const { entries, projects, featuredGuide } = await Effect.runPromise(
+const { entries, projects, sanFrancisco } = await Effect.runPromise(
   Effect.gen(function* () {
     const entryService = yield* EntryService.EntryService
     const placeService = yield* PlaceService.PlaceService
@@ -24,7 +22,7 @@ const { entries, projects, featuredGuide } = await Effect.runPromise(
       {
         entries: entryService.list(),
         projects: projectService.list(),
-        featuredGuide: placeService.getGuide('san-francisco'),
+        sanFrancisco: placeService.getGuide('san-francisco'),
       },
       { concurrency: 'unbounded' }
     )
@@ -38,311 +36,114 @@ const { entries, projects, featuredGuide } = await Effect.runPromise(
     )
   )
 )
-
-const recentEntries = entries.slice(0, 4)
-const postEntries = entries.filter(
-  (entry) => entry.kind === 'article' || entry.kind === 'guide'
-)
-const noteEntries = entries.filter((entry) => entry.kind === 'note')
-const demoEntries = entries.filter((entry) => entry.kind === 'demo')
 ---
 
 <Layout {...getPageMetadata()}>
-  <div class='py-12 pb-32 max-handset:pt-8 max-handset:pb-20'>
-    <header class='py-6 pb-8 max-handset:pt-2 max-handset:pb-4'>
-      <div class='min-w-0'>
-        <p class='m-0 font-mono text-xs leading-[1.35] tracking-[0.06em] text-site-muted'>
-          Personal wiki
-        </p>
-        <h1 class='m-0 mt-3 min-w-0 [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-max),6vw,var(--home-title-max))] font-[720] leading-[0.92] tracking-[-0.06em]'>
-          Mackie Underdown
-        </h1>
-      </div>
-      <nav aria-label='Browse the wiki' class='mt-4'>
-        <ul class='m-0 flex list-none flex-wrap gap-x-5 p-0 font-mono text-sm'>
-          {[
-            ['Posts', '#posts'],
-            ...(noteEntries.length > 0 ? [['Notes', '#notes']] : []),
-            ['Cheatsheets', '/cheatsheets'],
-            ['Places', '#places'],
-          ].map(([label, href]) => (
-            <li>
+  <div class='mx-auto grid max-w-[68rem] gap-10 pt-12 pb-20 catalogue:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] catalogue:gap-16 catalogue:pt-24'>
+    <header class='max-w-sm'>
+      <h1 class='m-0 font-display text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.045em]'>
+        {author.name}
+      </h1>
+      <p class='mt-5 mb-0 max-w-[26ch] text-lg leading-snug text-site-muted'>
+        {author.bio}.
+      </p>
+      <a
+        class='mt-5 inline-flex min-h-11 items-center border-b border-site-line text-sm font-semibold underline-offset-4 hover:underline'
+        href='https://macklinu.dev/'
+      >
+        Technical writing and cheat sheets{' '}
+        <span class='ml-2' aria-hidden='true'>
+          ↗
+        </span>
+      </a>
+    </header>
+
+    <div class='grid min-w-0 gap-8'>
+      <section aria-labelledby='posts'>
+        <h2
+          id='posts'
+          class='m-0 mb-2 font-display text-2xl font-bold tracking-tight'
+        >
+          Writing
+        </h2>
+        <ul class='m-0 list-none border-t border-site-ink p-0'>
+          {entries.map((entry) => (
+            <li class='border-b border-site-line'>
               <a
-                class='inline-flex min-h-11 items-center underline decoration-site-muted underline-offset-4 hover:decoration-site-ink'
-                href={href}
+                class='flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 font-semibold no-underline hover:underline'
+                href={entry.href}
               >
-                {label}
+                <span>{entry.title}</span>
+                <time
+                  class='font-mono text-xs font-normal text-site-muted'
+                  datetime={DateTime.formatIsoDate(entry.publicationDate)}
+                >
+                  {DateTime.formatIsoDate(entry.publicationDate)}
+                </time>
               </a>
             </li>
           ))}
         </ul>
-      </nav>
-    </header>
+      </section>
 
-    <section class='py-18 max-handset:py-8' aria-labelledby='featured-title'>
-      <a
-        class='grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-4 border-y-2 border-site-ink px-4 py-6 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-        href={`/places/${featuredGuide.id}`}
-      >
-        <EntryKindBadge kind={featuredGuide.data.kind} />
-        <div>
-          <p class='m-0 font-mono text-xs leading-[1.35] tracking-[0.06em] text-site-muted'>
-            Featured
-          </p>
-          <h2
-            id='featured-title'
-            class='m-0 mt-2 min-w-0 max-w-[20ch] [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),4vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
-          >
-            {featuredGuide.data.title}
-          </h2>
-          <p class='m-0 mt-3 max-w-[60ch] text-sm leading-[1.45] text-site-muted'>
-            {featuredGuide.data.description}
-          </p>
-        </div>
-        <span class='font-mono leading-none text-site-muted' aria-hidden='true'>
-          →
-        </span>
-      </a>
-    </section>
-    <section
-      class='py-18 max-handset:py-8'
-      id='recent'
-      aria-labelledby='recent-title'
-    >
-      <header class='mb-6 min-w-0'>
+      <section aria-labelledby='places'>
         <h2
-          id='recent-title'
-          class='m-0 min-w-0 max-w-[22ch] [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),3.2vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
+          id='places'
+          class='m-0 mb-2 font-display text-2xl font-bold tracking-tight'
         >
-          Recent
+          Places and lists
         </h2>
-      </header>
-      <ol class='m-0 list-none border-t-2 border-site-ink p-0'>
-        {recentEntries.map((entry) => (
+        <ul class='m-0 list-none border-t border-site-ink p-0'>
           <li class='border-b border-site-line'>
             <a
-              class='grid w-full grid-cols-1 items-center gap-3 px-2 py-3 text-start text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms] sm:grid-cols-[10rem_minmax(0,1fr)]'
-              href={entry.href}
+              class='block min-h-11 py-3 no-underline hover:underline'
+              href={`/places/${sanFrancisco.id}`}
             >
-              <time
-                class='whitespace-nowrap font-mono text-sm leading-[1.35] text-site-muted'
-                datetime={DateTime.formatIsoDate(entry.publicationDate)}
-              >
-                {formatFullDate(entry.publicationDate.epochMilliseconds)}
-              </time>
-              <span class='inline-flex min-w-0 items-center gap-3 px-2 py-1 text-base font-semibold leading-[1.25] tracking-[-0.015em]'>
-                <EntryKindBadge kind={entry.kind} />
-                <span class='min-w-0'>{entry.title}</span>
+              <span class='font-semibold'>{sanFrancisco.data.title}</span>
+              <span class='block text-sm text-site-muted'>
+                My favorite places from when I lived there.
               </span>
             </a>
           </li>
-        ))}
-      </ol>
-    </section>
+          <li class='border-b border-site-line'>
+            <a
+              class='block min-h-11 py-3 font-semibold no-underline hover:underline'
+              href='/wishlist'
+            >
+              Wish list
+            </a>
+          </li>
+        </ul>
+      </section>
 
-    <section class='py-18 max-handset:py-8' aria-labelledby='cheatsheets-title'>
-      <a
-        class='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-y-2 border-site-ink p-4 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-        href='/cheatsheets'
-      >
-        <div>
-          <h2
-            id='cheatsheets-title'
-            class='m-0 min-w-0 [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),3.2vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
-          >
-            Cheatsheets
-          </h2>
-          <p class='m-0 mt-3 text-sm leading-[1.45] text-site-muted'>
-            Printable references for the tools I use.
-          </p>
-        </div>
-        <span class='font-mono leading-none text-site-muted' aria-hidden='true'>
-          →
-        </span>
-      </a>
-    </section>
-
-    <section
-      class='py-18 max-handset:py-8'
-      id='work'
-      aria-labelledby='work-title'
-    >
-      <header class='mb-6 min-w-0'>
+      <section aria-labelledby='work'>
         <h2
-          id='work-title'
-          class='m-0 min-w-0 max-w-[22ch] [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),3.2vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
+          id='work'
+          class='m-0 mb-2 font-display text-2xl font-bold tracking-tight'
         >
           Projects
         </h2>
-      </header>
-      <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-        {projects.map(({ data: project }) => (
-          <li class='border-b border-site-line'>
-            <a
-              class='grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-              href={project.href}
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              <span>
-                <strong class='block text-base font-[650] leading-[1.2] tracking-[-0.02em]'>
-                  {project.title}
-                </strong>
-                <small class='mt-1 block text-sm leading-[1.4] text-site-muted'>
-                  {project.description}
-                </small>
-              </span>
-              <span
-                class='font-mono leading-none text-site-muted'
-                aria-hidden='true'
+        <ul class='m-0 list-none border-t border-site-ink p-0'>
+          {projects.map(({ data: project }) => (
+            <li class='border-b border-site-line'>
+              <a
+                class='flex min-h-11 items-start justify-between gap-4 py-3 no-underline hover:underline'
+                href={project.href}
               >
-                ↗
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section
-      class='py-18 max-handset:py-8'
-      id='archive'
-      aria-labelledby='archive-title'
-    >
-      <header class='mb-6 min-w-0'>
-        <h2
-          id='archive-title'
-          class='m-0 mt-2 min-w-0 max-w-[22ch] [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),3.2vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
-        >
-          Index
-        </h2>
-      </header>
-      <div class='grid gap-8 sm:grid-cols-2 sm:items-start'>
-        <section aria-labelledby='posts'>
-          <h3
-            id='posts'
-            class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-          >
-            Posts
-          </h3>
-          <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-            {postEntries.map((entry) => (
-              <li class='border-b border-site-line'>
-                <a
-                  class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                  href={entry.href}
-                >
-                  <span>{entry.title}</span>
-                  <time
-                    class='whitespace-nowrap font-mono text-xs font-normal leading-[1.35] text-site-muted'
-                    datetime={DateTime.formatIsoDate(entry.publicationDate)}
-                  >
-                    {DateTime.formatIsoDate(entry.publicationDate)}
-                  </time>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div class='grid content-start gap-8'>
-          {noteEntries.length > 0 && (
-            <section aria-labelledby='notes'>
-              <h3
-                id='notes'
-                class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-              >
-                Notes
-              </h3>
-              <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-                {noteEntries.map((entry) => (
-                  <li class='border-b border-site-line'>
-                    <a
-                      class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                      href={entry.href}
-                    >
-                      <span>{entry.title}</span>
-                      <time
-                        class='whitespace-nowrap font-mono text-xs font-normal leading-[1.35] text-site-muted'
-                        datetime={DateTime.formatIsoDate(entry.publicationDate)}
-                      >
-                        {DateTime.formatIsoDate(entry.publicationDate)}
-                      </time>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section aria-labelledby='places'>
-            <h3
-              id='places'
-              class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-            >
-              Places
-            </h3>
-            <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-              <li class='border-b border-site-line'>
-                <a
-                  class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                  href='/places/san-francisco'
-                >
-                  <span>San Francisco</span>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section aria-labelledby='lists-index-title'>
-            <h3
-              id='lists-index-title'
-              class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-            >
-              Lists
-            </h3>
-            <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-              <li class='border-b border-site-line'>
-                <a
-                  class='grid px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                  href='/wishlist'
-                >
-                  Wish list
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          {demoEntries.length > 0 && (
-            <section aria-labelledby='demos-index-title'>
-              <h3
-                id='demos-index-title'
-                class='mb-3 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-              >
-                Demos
-              </h3>
-              <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-                {demoEntries.map((entry) => (
-                  <li class='border-b border-site-line'>
-                    <a
-                      class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                      href={entry.href}
-                    >
-                      <span>{entry.title}</span>
-                      <time
-                        class='whitespace-nowrap font-mono text-xs font-normal leading-[1.35] text-site-muted'
-                        datetime={DateTime.formatIsoDate(entry.publicationDate)}
-                      >
-                        {DateTime.formatIsoDate(entry.publicationDate)}
-                      </time>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      </div>
-    </section>
+                <span>
+                  <span class='font-semibold'>{project.title}</span>
+                  <span class='block text-sm text-site-muted'>
+                    {project.description}
+                  </span>
+                </span>
+                <span class='text-sm text-site-muted' aria-hidden='true'>
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   </div>
 </Layout>
