@@ -1,8 +1,7 @@
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content'
+import { getCollection, type CollectionEntry } from 'astro:content'
 import { Context, DateTime, Effect, Layer } from 'effect'
 
 export type EntryKind = 'article' | 'note' | 'demo' | 'guide'
-export type ArticleId = CollectionEntry<'articles'>['id']
 
 export type Entry = {
   readonly kind: EntryKind
@@ -29,7 +28,6 @@ type RssItem = {
 }
 
 interface EntryServiceShape {
-  readonly getArticle: (id: ArticleId) => Effect.Effect<CollectionEntry<'articles'>>
   readonly list: () => Effect.Effect<readonly Entry[]>
   readonly listContentRoutes: () => Effect.Effect<readonly ContentRoute[]>
   readonly listRssItems: () => Effect.Effect<readonly RssItem[]>
@@ -70,16 +68,6 @@ export const layer = Layer.sync(EntryService, () => {
     ).pipe(Effect.orDie)
   })
 
-  const getArticle = Effect.fn('EntryService.getArticle')(function* (id: ArticleId) {
-    return yield* Effect.tryPromise(() => getEntry({ collection: 'articles', id })).pipe(
-      Effect.filterOrFail(
-        (entry): entry is CollectionEntry<'articles'> => entry !== undefined,
-        () => new Error(`Article not found: ${id}`),
-      ),
-      Effect.orDie,
-    )
-  })
-
   const listContentRoutes = Effect.fn('EntryService.listContentRoutes')(function* () {
     const { articles, notes, demos, guides } = yield* loadCollections()
 
@@ -115,5 +103,5 @@ export const layer = Layer.sync(EntryService, () => {
     }))
   })
 
-  return EntryService.of({ getArticle, list, listContentRoutes, listRssItems })
+  return EntryService.of({ list, listContentRoutes, listRssItems })
 })

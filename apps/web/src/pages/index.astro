@@ -14,13 +14,7 @@ export const getPageMetadata = () => ({
   description: 'A personal wiki by Mackie Underdown.',
 })
 
-const {
-  entries,
-  projects,
-  featuredGuide,
-  selectedSstArticle,
-  selectedStatesArticle,
-} = await Effect.runPromise(
+const { entries, projects, featuredGuide } = await Effect.runPromise(
   Effect.gen(function* () {
     const entryService = yield* EntryService.EntryService
     const placeService = yield* PlaceService.PlaceService
@@ -31,12 +25,6 @@ const {
         entries: entryService.list(),
         projects: projectService.list(),
         featuredGuide: placeService.getGuide('san-francisco'),
-        selectedSstArticle: entryService.getArticle(
-          'sst-cloudflare-worker-hono'
-        ),
-        selectedStatesArticle: entryService.getArticle(
-          'prefer-explicit-enumerated-states'
-        ),
       },
       { concurrency: 'unbounded' }
     )
@@ -51,7 +39,6 @@ const {
   )
 )
 
-const selectedArticles = [selectedSstArticle, selectedStatesArticle]
 const recentEntries = entries.slice(0, 4)
 const postEntries = entries.filter(
   (entry) => entry.kind === 'article' || entry.kind === 'guide'
@@ -75,7 +62,7 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         <ul class='m-0 flex list-none flex-wrap gap-x-5 p-0 font-mono text-sm'>
           {[
             ['Posts', '#posts'],
-            ['Notes', '#notes'],
+            ...(noteEntries.length > 0 ? [['Notes', '#notes']] : []),
             ['Cheatsheets', '/cheatsheets'],
             ['Places', '#places'],
           ].map(([label, href]) => (
@@ -117,43 +104,6 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         </span>
       </a>
     </section>
-    <section class='py-18 max-handset:py-8' aria-labelledby='selected-title'>
-      <header class='mb-6 min-w-0'>
-        <h2
-          id='selected-title'
-          class='m-0 mt-2 min-w-0 max-w-[22ch] [overflow-wrap:anywhere] font-display text-[clamp(var(--home-heading-min),3.2vw,var(--home-heading-max))] font-[680] leading-[0.95] tracking-[-0.045em]'
-        >
-          Selected entries
-        </h2>
-      </header>
-      <ol class='m-0 list-none border-t-2 border-site-ink p-0'>
-        {selectedArticles.map((article) => (
-          <li class='border-b border-site-line'>
-            <a
-              class='grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-4 p-4 text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-              href={`/posts/${article.id}`}
-            >
-              <EntryKindBadge kind={article.data.kind} />
-              <div>
-                <h3 class='m-0 text-lg font-[650] leading-[1.2] tracking-[-0.03em]'>
-                  {article.data.title}
-                </h3>
-                <p class='m-0 mt-1 text-sm leading-[1.45] text-site-muted'>
-                  {article.data.description}
-                </p>
-              </div>
-              <span
-                class='font-mono leading-none text-site-muted'
-                aria-hidden='true'
-              >
-                →
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
-
     <section
       class='py-18 max-handset:py-8'
       id='recent'
@@ -296,32 +246,34 @@ const demoEntries = entries.filter((entry) => entry.kind === 'demo')
         </section>
 
         <div class='grid content-start gap-8'>
-          <section aria-labelledby='notes'>
-            <h3
-              id='notes'
-              class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
-            >
-              Notes
-            </h3>
-            <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
-              {noteEntries.map((entry) => (
-                <li class='border-b border-site-line'>
-                  <a
-                    class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
-                    href={entry.href}
-                  >
-                    <span>{entry.title}</span>
-                    <time
-                      class='whitespace-nowrap font-mono text-xs font-normal leading-[1.35] text-site-muted'
-                      datetime={DateTime.formatIsoDate(entry.publicationDate)}
+          {noteEntries.length > 0 && (
+            <section aria-labelledby='notes'>
+              <h3
+                id='notes'
+                class='mb-3 scroll-mt-6 font-mono text-xs font-medium uppercase leading-[1.35] tracking-[0.06em]'
+              >
+                Notes
+              </h3>
+              <ul class='m-0 list-none border-t-2 border-site-ink p-0'>
+                {noteEntries.map((entry) => (
+                  <li class='border-b border-site-line'>
+                    <a
+                      class='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 px-2 py-3 text-sm font-semibold leading-[1.35] tracking-[-0.015em] text-inherit no-underline transition-colors duration-150 ease-[var(--ease-out)] hover:bg-site-surface focus-visible:bg-site-surface active:bg-site-line motion-reduce:duration-[0.01ms]'
+                      href={entry.href}
                     >
-                      {DateTime.formatIsoDate(entry.publicationDate)}
-                    </time>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+                      <span>{entry.title}</span>
+                      <time
+                        class='whitespace-nowrap font-mono text-xs font-normal leading-[1.35] text-site-muted'
+                        datetime={DateTime.formatIsoDate(entry.publicationDate)}
+                      >
+                        {DateTime.formatIsoDate(entry.publicationDate)}
+                      </time>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby='places'>
             <h3
