@@ -90,7 +90,7 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
         return (
           <li>
             <a
-              class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-neutral-800'
+              class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-site-surface'
               href={href}
               aria-labelledby={id}
               aria-describedby={
@@ -129,7 +129,7 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
                 )}
                 <span
                   id={`${id}-action`}
-                  class='mt-auto font-mono text-sm group-hover:underline group-focus-visible:underline'
+                  class='mt-auto text-sm group-hover:underline group-focus-visible:underline'
                 >
                   {label}
                   {' '}
