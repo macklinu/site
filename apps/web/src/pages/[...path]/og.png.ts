@@ -1,17 +1,9 @@
 import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from 'astro'
-import { Effect, Match } from 'effect'
+import { Effect } from 'effect'
 
 import * as EntryService from '~/lib/EntryService'
 import { renderOpenGraphImageResponse } from '~/lib/OpenGraph'
 import { entryImage } from '~/og'
-
-const contentLabel = Match.type<EntryService.EntryKind>().pipe(
-  Match.when('article', () => 'Post'),
-  Match.when('note', () => 'Note'),
-  Match.when('demo', () => 'Demo'),
-  Match.when('guide', () => 'Guide'),
-  Match.exhaustive,
-)
 
 type ImageEntry = Parameters<typeof entryImage>[0]
 
@@ -60,7 +52,7 @@ export const getStaticPaths = (async () => {
         entry: {
           title: entry.data.title,
           description: entry.data.description,
-          label: contentLabel(entry.data.kind),
+          label: 'Post',
         },
       }),
     ),
