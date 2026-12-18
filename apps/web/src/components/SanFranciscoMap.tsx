@@ -90,7 +90,12 @@ function createMapStyle(tone: 'Light' | 'Dark'): maplibregl.StyleSpecification {
       },
     },
     layers: [
-      { id: 'esri-base', type: 'raster', source: 'esriBase' },
+      {
+        id: 'paper',
+        type: 'background',
+        paint: { 'background-color': tone === 'Dark' ? '#231e20' : '#eee8df' },
+      },
+      { id: 'esri-base', type: 'raster', source: 'esriBase', paint: { 'raster-opacity': 0.8 } },
       { id: 'esri-reference', type: 'raster', source: 'esriReference' },
     ],
   }
@@ -109,15 +114,6 @@ const popupOptions = {
   offset: 20,
   padding: { top: 12, right: 12, bottom: 12, left: 12 },
 } satisfies maplibregl.PopupOptions
-
-function styleForCurrentTheme() {
-  const root = document.documentElement
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-
-  return root.dataset.theme === 'dark' || (!root.dataset.theme && prefersDark)
-    ? darkMapStyle
-    : lightMapStyle
-}
 
 const filterDefinitions: ReadonlyArray<{ kind: PlaceFilter; label: string }> = [
   { kind: 'all', label: 'All' },
@@ -230,10 +226,11 @@ export default function SanFranciscoMap({ places }: Props) {
   useEffect(() => {
     if (!container.current || pointPlaces.length === 0) return
 
+    const colorScheme = window.matchMedia?.('(prefers-color-scheme: dark)')
     const map = new maplibregl.Map({
       attributionControl: false,
       container: container.current,
-      style: styleForCurrentTheme(),
+      style: colorScheme?.matches ? darkMapStyle : lightMapStyle,
       center: sanFranciscoCenter,
       zoom: sanFranciscoZoom,
       cooperativeGestures: true,
@@ -269,9 +266,9 @@ export default function SanFranciscoMap({ places }: Props) {
     neighborhoodPath.setAttribute('role', 'button')
     neighborhoodPath.setAttribute('tabindex', '0')
     neighborhoodPath.setAttribute('aria-label', 'View Haight-Ashbury neighborhood')
-    neighborhoodPath.setAttribute('fill', '#49d158')
-    neighborhoodPath.setAttribute('fill-opacity', '0.1')
-    neighborhoodPath.setAttribute('stroke', 'var(--green-ink)')
+    neighborhoodPath.setAttribute('fill', 'var(--brand)')
+    neighborhoodPath.setAttribute('fill-opacity', '0.14')
+    neighborhoodPath.setAttribute('stroke', 'var(--brand)')
     neighborhoodPath.setAttribute('stroke-width', '2')
     neighborhoodOverlay.append(neighborhoodPath)
     map.getCanvasContainer().append(neighborhoodOverlay)
@@ -298,17 +295,10 @@ export default function SanFranciscoMap({ places }: Props) {
     map.on('move', renderNeighborhoodOverlay)
     map.on('resize', renderNeighborhoodOverlay)
 
-    const updateMapStyle = () => map.setStyle(styleForCurrentTheme())
-    const themeObserver = new MutationObserver(updateMapStyle)
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    })
-    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-    const updateSystemTheme = () => {
-      if (!document.documentElement.dataset.theme) updateMapStyle()
+    const updateSystemTheme = ({ matches }: MediaQueryListEvent) => {
+      map.setStyle(matches ? darkMapStyle : lightMapStyle)
     }
-    colorScheme.addEventListener('change', updateSystemTheme)
+    colorScheme?.addEventListener('change', updateSystemTheme)
 
     const openPopup = (place: SanFranciscoPlace) => {
       const previousPopup = activePopupRef.current
@@ -424,8 +414,7 @@ export default function SanFranciscoMap({ places }: Props) {
 
     return () => {
       applyingUrlSelection = true
-      colorScheme.removeEventListener('change', updateSystemTheme)
-      themeObserver.disconnect()
+      colorScheme?.removeEventListener('change', updateSystemTheme)
       window.removeEventListener('popstate', selectPlaceFromUrl)
       map.off('move', renderNeighborhoodOverlay)
       map.off('resize', renderNeighborhoodOverlay)
@@ -503,13 +492,13 @@ export default function SanFranciscoMap({ places }: Props) {
   /* oxlint-disable jsx-a11y/prefer-tag-over-role */
   return (
     <section
-      className='sf-map border-site-ink bg-site-surface isolate border-2'
+      className='sf-map border-site-line bg-site-surface font-body isolate border'
       aria-label='Map of saved San Francisco places'
     >
-      <div className='border-site-ink bg-site-paper handset:items-start flex items-center justify-between gap-3 border-b-2 p-3'>
+      <div className='border-site-line bg-site-surface handset:items-start flex items-center justify-between gap-3 border-b p-3'>
         <div className='handset:hidden min-w-0 flex-1'>
           <select
-            className='border-site-ink bg-site-paper text-site-ink box-border h-9 w-full border px-2 font-mono text-[0.6875rem] leading-none font-semibold tracking-[0.02em]'
+            className='border-site-line bg-site-paper text-site-ink box-border h-9 w-full border px-2 text-sm'
             aria-label='Filter places'
             value={selectedFilter}
             onChange={(event) => {
@@ -547,18 +536,14 @@ export default function SanFranciscoMap({ places }: Props) {
               <button
                 key={kind}
                 type='button'
-                className='border-site-ink bg-site-paper text-site-ink aria-pressed:bg-site-blue aria-pressed:text-site-paper hover:not-disabled:bg-site-surface aria-pressed:hover:bg-site-blue disabled:border-site-line disabled:text-site-muted inline-flex min-h-9 items-center gap-1.5 border px-2 py-1.5 font-mono text-[0.6875rem] leading-none font-semibold tracking-[0.02em] transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:translate-y-px disabled:cursor-not-allowed'
+                className='border-site-line bg-site-paper text-site-ink hover:enabled:border-site-muted aria-pressed:border-site-brand aria-pressed:bg-site-brand aria-pressed:text-site-paper aria-pressed:hover:border-site-brand disabled:text-site-muted inline-flex min-h-9 items-center gap-1.5 border px-2.5 py-1.5 text-xs leading-none font-semibold disabled:cursor-not-allowed'
                 aria-label={accessibleLabel}
                 aria-pressed={selectedFilter === kind}
                 disabled={unavailable}
                 onClick={() => setSelectedFilter(kind)}
               >
                 {kind !== 'all' && (
-                  <span
-                    className='sf-map__filter-swatch inline-block size-2 shrink-0 shadow-[0_0_0_1px_var(--ink)]'
-                    data-kind={kind}
-                    aria-hidden='true'
-                  />
+                  <span className='sf-map__filter-swatch' data-kind={kind} aria-hidden='true' />
                 )}
                 {label}{' '}
                 <span className={selectedFilter === kind ? undefined : 'text-site-muted'}>
@@ -574,7 +559,7 @@ export default function SanFranciscoMap({ places }: Props) {
           aria-label='Map view'
         >
           <button
-            className='border-site-ink bg-site-paper text-site-ink hover:not-disabled:bg-site-surface disabled:border-site-line disabled:text-site-muted grid size-9 place-items-center border p-0 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:translate-y-px disabled:cursor-not-allowed [&_svg]:size-4'
+            className='border-site-line bg-site-paper text-site-ink hover:border-site-brand hover:text-site-brand grid size-9 place-items-center border p-0 [&_svg]:size-4'
             type='button'
             aria-label='Reset map to San Francisco'
             title='Reset map to San Francisco'
@@ -583,7 +568,7 @@ export default function SanFranciscoMap({ places }: Props) {
             <MapPinned aria-hidden='true' focusable='false' strokeWidth={2} />
           </button>
           <button
-            className='border-site-ink bg-site-green text-site-green-ink hover:not-disabled:bg-site-surface disabled:border-site-line disabled:text-site-muted grid size-9 place-items-center border p-0 transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:translate-y-px disabled:cursor-not-allowed [&_svg]:size-4'
+            className='border-site-line bg-site-paper text-site-ink hover:enabled:border-site-brand hover:enabled:text-site-brand disabled:text-site-muted grid size-9 place-items-center border p-0 disabled:cursor-not-allowed [&_svg]:size-4'
             type='button'
             aria-busy={locationState === 'locating'}
             aria-label={locationState === 'locating' ? 'Locating you' : 'Locate me'}
@@ -597,7 +582,7 @@ export default function SanFranciscoMap({ places }: Props) {
       </div>
       {locationState === 'located' && (
         <p
-          className='border-site-line bg-site-paper text-site-muted m-0 border-b px-3 py-2 font-mono text-xs leading-[1.35]'
+          className='border-site-line bg-site-paper text-site-muted m-0 border-b px-3 py-2 text-sm leading-snug'
           role='status'
         >
           Your location is shown on the map.
@@ -605,7 +590,7 @@ export default function SanFranciscoMap({ places }: Props) {
       )}
       {locationState === 'error' && (
         <p
-          className='border-site-line bg-site-paper text-site-muted m-0 border-b px-3 py-2 font-mono text-xs leading-[1.35]'
+          className='border-site-line bg-site-paper text-site-muted m-0 border-b px-3 py-2 text-sm leading-snug'
           role='status'
         >
           Location is unavailable. Check your browser permission and try again.

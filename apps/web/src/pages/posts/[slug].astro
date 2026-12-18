@@ -16,16 +16,14 @@ export const getStaticPaths = () =>
         routes.map(({ href, entry }) => [href, entry.data.title])
       )
 
-      return routes.map(({ kind, entry }) => ({
-        params: { kind, slug: entry.id },
+      return routes.map(({ href: postHref, entry }) => ({
+        params: { slug: entry.id },
         props: {
           entry,
           related: entry.data.related.map((href) => {
             const title = titlesByHref.get(href)
             if (title === undefined) {
-              throw new Error(
-                `Unknown related entry "${href}" on /${kind}/${entry.id}`
-              )
+              throw new Error(`Unknown related entry "${href}" on ${postHref}`)
             }
             return { href, title }
           }),
@@ -53,7 +51,6 @@ const updatedAt = entry.data.updatedAt
 >
   <EntryArticle
     title={entry.data.title}
-    kind={entry.data.kind}
     date={publicationDate}
     updatedAt={updatedAt}
     sections={sections}

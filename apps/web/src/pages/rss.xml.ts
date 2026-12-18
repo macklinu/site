@@ -8,7 +8,7 @@ export const GET: APIRoute = async (context) => {
   const items = await Effect.runPromise(
     Effect.gen(function* () {
       const entryService = yield* EntryService.EntryService
-      return yield* entryService.listRssItems()
+      return yield* entryService.list()
     }).pipe(Effect.provide(EntryService.layer)),
   )
 
@@ -18,7 +18,7 @@ export const GET: APIRoute = async (context) => {
 
   return rss({
     title: 'Mackie Underdown',
-    description: 'A public reference for Mackie Underdown’s writing, notes, demos, and guides.',
+    description: 'Personal writing by Mackie Underdown.',
     site: context.site,
     items: items.map((item) => ({
       title: item.title,

@@ -1,7 +1,5 @@
-/* Hallmark · macrostructure: Ecosystem Index · tone: neutral reference desk · anchor hue: warm graphite */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 @import '@fontsource-variable/archivo/standard.css';
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource/source-serif-4/latin-600.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource/ibm-plex-mono/600.css';
@@ -10,7 +8,7 @@
 @import './typography.css' layer(components);
 
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
   --font-body: 'Archivo Variable', 'Helvetica Neue', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --breakpoint-catalogue: 53.75rem;
@@ -23,116 +21,44 @@
   --color-site-ink: var(--ink);
   --color-site-muted: var(--muted);
   --color-site-line: var(--line);
-  --color-site-blue: var(--blue);
-  --color-site-green: var(--green);
-  --color-site-green-ink: var(--green-ink);
   --color-site-coral: var(--coral);
-  --color-site-brand: var(--brand-green);
+  --color-site-brand: var(--brand);
 }
-
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {
   color-scheme: light;
-  --paper: oklch(0.98 0 0);
-  --surface: oklch(0.94 0 0);
-  --ink: oklch(0.16 0 0);
-  --muted: oklch(0.46 0 0);
-  --line: oklch(0.78 0 0);
+  --paper: #fbf8f3;
+  --surface: #eee8df;
+  --ink: #211d1c;
+  --muted: #514946;
+  --line: #d9d1c7;
   --blue: oklch(0.32 0 0);
-  --green: oklch(0.87 0 0);
-  --green-ink: oklch(0.22 0 0);
   --coral: oklch(0.31 0 0);
   --focus: oklch(0.3 0 0);
-  --amber: oklch(0.62 0 0);
-  --purple: oklch(0.5 0 0);
-  --orange: oklch(0.68 0 0);
-  --teal: oklch(0.55 0 0);
-  --transit: oklch(0.72 0 0);
-  --brand-green: oklch(0.73 0.19 145);
-  --home-heading-min: 1.75rem;
-  --home-heading-max: 3rem;
-  --home-title-max: 5.5rem;
+  --brand: #9f3140;
   --rule: 1px solid var(--line);
   --rule-strong: 2px solid var(--ink);
   --ease-out: cubic-bezier(0.2, 0.7, 0, 1);
 }
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: oklch(0.08 0 0);
-  --surface: oklch(0.14 0 0);
-  --ink: oklch(0.94 0 0);
-  --muted: oklch(0.7 0 0);
-  --line: oklch(0.35 0 0);
-  --blue: oklch(0.76 0 0);
-  --green: oklch(0.25 0 0);
-  --green-ink: oklch(0.94 0 0);
-  --coral: oklch(0.66 0 0);
-  --focus: oklch(0.8 0 0);
-  --amber: oklch(0.62 0 0);
-  --purple: oklch(0.56 0 0);
-  --orange: oklch(0.68 0 0);
-  --teal: oklch(0.55 0 0);
-  --transit: oklch(0.72 0 0);
-  --brand-green: oklch(0.78 0.2 145);
-}
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root {
     color-scheme: dark;
-    --paper: oklch(0.08 0 0);
-    --surface: oklch(0.14 0 0);
-    --ink: oklch(0.94 0 0);
-    --muted: oklch(0.7 0 0);
-    --line: oklch(0.35 0 0);
+    --paper: #181416;
+    --surface: #231e20;
+    --ink: #fbf4ef;
+    --muted: #c8bab9;
+    --line: #4a4042;
     --blue: oklch(0.76 0 0);
-    --green: oklch(0.25 0 0);
-    --green-ink: oklch(0.94 0 0);
     --coral: oklch(0.66 0 0);
     --focus: oklch(0.8 0 0);
-    --amber: oklch(0.62 0 0);
-    --purple: oklch(0.56 0 0);
-    --orange: oklch(0.68 0 0);
-    --teal: oklch(0.55 0 0);
-    --transit: oklch(0.72 0 0);
-    --brand-green: oklch(0.78 0.2 145);
+    --brand: #f08390;
   }
-}
-.pele {
-  --pele-bg: var(--surface);
-  --pele-fg: var(--ink);
-  --pele-muted: var(--muted);
-  --pele-line: var(--muted);
-  --pele-surface: var(--paper);
-  --pele-surface-alt: var(--surface);
-  --pele-border: var(--muted);
-  --pele-accent: var(--blue);
-  --pele-font: var(--font-mono);
-  --pele-font-mono: var(--font-mono);
-}
-
-.sf-page {
-  --blue: oklch(0.52 0.18 255);
-  --green: oklch(0.72 0.18 145);
-  --green-ink: oklch(0.23 0.06 145);
-  --coral: oklch(0.62 0.2 30);
-  --focus: oklch(0.58 0.18 250);
-  --amber: oklch(0.78 0.16 85);
-  --purple: oklch(0.6 0.18 310);
-  --orange: oklch(0.7 0.19 55);
-  --teal: oklch(0.62 0.15 190);
-  --transit: oklch(0.61 0.13 230);
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,48 +70,71 @@
   }
 }
 
+.sf-map {
+  --map-coffee: #785b30;
+  --map-books: #465c77;
+  --map-art: #6e5078;
+  --map-nature: #49643d;
+  --map-shopping: #895039;
+  --map-community: #376762;
+  --map-transit: #46677b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sf-map {
+    --map-coffee: #d1ad73;
+    --map-books: #a3b7d2;
+    --map-art: #c8a9ce;
+    --map-nature: #a7bd91;
+    --map-shopping: #d7a088;
+    --map-community: #97bfb4;
+    --map-transit: #93bccd;
+  }
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='food'] {
+  --map-category: var(--brand);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='coffee'] {
+  --map-category: var(--map-coffee);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='books'] {
+  --map-category: var(--map-books);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='art'] {
+  --map-category: var(--map-art);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='nature'] {
+  --map-category: var(--map-nature);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='shopping'] {
+  --map-category: var(--map-shopping);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='community'] {
+  --map-category: var(--map-community);
+}
+
+:is(.sf-map-marker, .sf-map__filter-swatch)[data-kind='transit'] {
+  --map-category: var(--map-transit);
+}
+
 .sf-map__filter-swatch {
-  display: inline-block;
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  box-shadow: 0 0 0 1px var(--ink);
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: var(--map-category, var(--ink));
 }
 
-.sf-map__filter-swatch[data-kind='food'] {
-  background: var(--coral);
-}
-
-.sf-map__filter-swatch[data-kind='coffee'] {
-  background: var(--amber);
-}
-
-.sf-map__filter-swatch[data-kind='books'] {
-  background: var(--blue);
-}
-
-.sf-map__filter-swatch[data-kind='art'] {
-  background: var(--purple);
-}
-
-.sf-map__filter-swatch[data-kind='nature'] {
-  background: var(--green);
-}
-
-.sf-map__filter-swatch[data-kind='shopping'] {
-  background: var(--orange);
-}
-
-.sf-map__filter-swatch[data-kind='community'] {
-  background: var(--teal);
-}
-
-.sf-map__filter-swatch[data-kind='sights'] {
-  background: var(--ink);
-}
-
-.sf-map__filter-swatch[data-kind='transit'] {
-  background: var(--transit);
+.sf-map [aria-pressed='true'] .sf-map__filter-swatch {
+  background: currentcolor;
 }
 
 .sf-map-marker {
@@ -196,11 +145,11 @@
   height: 1.85rem;
   padding: 0;
   place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 0;
+  border: 1px solid var(--map-category, var(--ink));
+  border-radius: 0.25rem;
   appearance: none;
-  background: var(--blue);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--map-category, var(--ink));
   cursor: pointer;
   line-height: 0;
   transition:
@@ -225,46 +174,6 @@
   stroke-width: 2;
 }
 
-.sf-map-marker[data-kind='food'] {
-  background: var(--coral);
-}
-
-.sf-map-marker[data-kind='coffee'] {
-  background: var(--amber);
-  color: var(--green-ink);
-}
-
-.sf-map-marker[data-kind='books'] {
-  background: var(--blue);
-}
-
-.sf-map-marker[data-kind='art'] {
-  background: var(--purple);
-}
-
-.sf-map-marker[data-kind='nature'] {
-  background: var(--green);
-  color: var(--green-ink);
-}
-
-.sf-map-marker[data-kind='shopping'] {
-  background: var(--orange);
-  color: var(--green-ink);
-}
-
-.sf-map-marker[data-kind='community'] {
-  background: var(--teal);
-}
-
-.sf-map-marker[data-kind='sights'] {
-  background: var(--ink);
-}
-
-.sf-map-marker[data-kind='transit'] {
-  background: var(--transit);
-  color: var(--green-ink);
-}
-
 .sf-map-marker:hover,
 .sf-map-marker:focus-visible {
   outline: 3px solid var(--focus);
@@ -283,7 +192,21 @@
   border: 3px solid var(--paper);
   border-radius: 50%;
   outline: 2px solid var(--ink);
-  background: var(--blue);
+  background: var(--brand);
+}
+
+.sf-map .maplibregl-ctrl-attrib {
+  background: var(--paper);
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+
+.sf-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.sf-map .maplibregl-ctrl-attrib-button {
+  background-color: var(--surface);
 }
 
 .sf-map .maplibregl-popup {
@@ -294,11 +217,11 @@
 .sf-map .maplibregl-popup-content {
   min-width: min(17rem, calc(100vw - 4rem));
   padding: 1rem;
-  border: 2px solid var(--ink);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0.4rem 0.4rem 0 var(--green);
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.2);
   font-family: var(--font-body);
 }
 
@@ -308,7 +231,6 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-mono);
   font-size: 1.25rem;
 }
 
@@ -317,29 +239,28 @@
 }
 
 .sf-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
-  border-top-color: var(--ink);
+  border-top-color: var(--paper);
 }
 
 .sf-map .maplibregl-popup-anchor-top .maplibregl-popup-tip {
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--paper);
 }
 
 .sf-map .maplibregl-popup-anchor-left .maplibregl-popup-tip {
-  border-right-color: var(--ink);
+  border-right-color: var(--paper);
 }
 
 .sf-map .maplibregl-popup-anchor-right .maplibregl-popup-tip {
-  border-left-color: var(--ink);
+  border-left-color: var(--paper);
 }
 
 .sf-map-popup__title {
   margin: 0 2rem 0 0;
   font-family: var(--font-display);
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: 600;
   font-style: normal;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
@@ -354,33 +275,14 @@
   min-height: 2.5rem;
   align-items: center;
   margin-top: 0.375rem;
-  padding: 0.5rem 0.625rem;
-  background: var(--blue);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  color: var(--brand);
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.015em;
-  text-decoration: none;
-}
-
-.sf-map-popup__link:hover,
-.sf-map-popup__link:focus-visible {
-  background: var(--focus);
-  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media (max-width: 38.75rem) {
-  .sf-map__toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .sf-map__canvas {
-    min-height: min(31rem, 68svh);
-  }
-
   .sf-map .maplibregl-popup {
     max-width: 13rem !important;
   }
