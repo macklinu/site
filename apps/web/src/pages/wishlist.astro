@@ -5,6 +5,7 @@ import { type CollectionEntry, getCollection } from 'astro:content'
 import { Array, Match, Order } from 'effect'
 import Layout from '~/Layout.astro'
 import { formatFullDate } from '~/lib/DateFormat'
+import { wishlistCategories } from '~/lib/WishlistCategories'
 
 export const getPageMetadata = () => ({
   title: 'Wish list',
@@ -79,6 +80,45 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
       )}
     </header>
 
+    <fieldset id='wish-filters' class='m-0 mb-3 border-0 p-0' hidden>
+      <legend class='sr-only'>Filter wishes</legend>
+      <div class='flex flex-wrap items-center gap-x-5 gap-y-2 text-sm'>
+        <label class='flex items-center gap-2'>
+          Category
+          <select
+            id='wish-category'
+            class='min-h-11 border border-site-line bg-site-surface px-3 text-site-ink'
+          >
+            <option value=''>All categories</option>
+            {wishlistCategories.map(({ id, label }) => (
+              <option value={id}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label class='flex min-h-11 cursor-pointer items-center gap-2'>
+          <input
+            id='wish-under-50'
+            type='checkbox'
+            class='size-4 accent-site-ink'
+          />
+          Under $50
+        </label>
+        <button
+          id='wish-clear-filters'
+          type='button'
+          class='min-h-11 cursor-pointer text-site-muted underline underline-offset-4 hover:text-site-ink'
+          hidden
+        >
+          Clear filters
+        </button>
+      </div>
+    </fieldset>
+    <p
+      id='wish-count'
+      class='m-0 mb-3 text-sm text-site-muted'
+      role='status'
+    ></p>
+
     <ul
       class='m-0 grid list-none gap-4 p-0 handset:grid-cols-2 catalogue:grid-cols-3'
       role='list'
@@ -88,7 +128,10 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
         const { href, label, icon } = wishAction(data)
 
         return (
-          <li>
+          <li
+            data-wish-categories={data.categories.join(' ')}
+            data-under-50={data.under50 ? '' : undefined}
+          >
             <a
               class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-site-surface'
               href={href}
@@ -147,3 +190,59 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
     </ul>
   </section>
 </Layout>
+
+<script>
+  const filters = document.querySelector<HTMLFieldSetElement>('#wish-filters')
+  const category = document.querySelector<HTMLSelectElement>('#wish-category')
+  const under50 = document.querySelector<HTMLInputElement>('#wish-under-50')
+  const clear = document.querySelector<HTMLButtonElement>('#wish-clear-filters')
+  const count = document.querySelector('#wish-count')
+  const wishes = document.querySelectorAll<HTMLLIElement>(
+    '[data-wish-categories]'
+  )
+
+  if (filters && category && under50 && clear && count) {
+    const applyUrl = () => {
+      const params = new URLSearchParams(window.location.search)
+      category.value = params.get('category') ?? ''
+      if (category.selectedIndex === -1) category.value = ''
+      under50.checked = params.get('budget') === 'under-50'
+      clear.hidden = !category.value && !under50.checked
+
+      const categoryMatch =
+        category.value && `[data-wish-categories~="${category.value}"]`
+      let visible = 0
+      for (const wish of wishes) {
+        wish.hidden =
+          (categoryMatch !== '' && !wish.matches(categoryMatch)) ||
+          (under50.checked && !wish.hasAttribute('data-under-50'))
+        if (!wish.hidden) visible++
+      }
+      count.textContent =
+        visible === 0
+          ? 'No wishes match these filters.'
+          : `${visible} ${visible === 1 ? 'wish' : 'wishes'}`
+    }
+
+    const updateUrl = () => {
+      const url = new URL(window.location.href)
+      if (category.value) url.searchParams.set('category', category.value)
+      else url.searchParams.delete('category')
+      if (under50.checked) url.searchParams.set('budget', 'under-50')
+      else url.searchParams.delete('budget')
+      window.history.pushState(window.history.state, '', url)
+      applyUrl()
+    }
+
+    filters.addEventListener('change', updateUrl)
+    clear.addEventListener('click', () => {
+      category.value = ''
+      under50.checked = false
+      category.focus()
+      updateUrl()
+    })
+    window.addEventListener('popstate', applyUrl)
+    applyUrl()
+    filters.hidden = false
+  }
+</script>

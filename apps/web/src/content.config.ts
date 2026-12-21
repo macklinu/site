@@ -2,6 +2,8 @@ import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 import { defineCollection } from 'astro:content'
 
+import { wishlistCategories } from './lib/WishlistCategories'
+
 const articles = defineCollection({
   loader: glob({ base: './src/data/posts', pattern: '**/*.md' }),
   schema: z.object({
@@ -83,6 +85,8 @@ const wishlist = defineCollection({
       title: z.string().trim().min(1),
       description: z.string().trim().min(1).optional(),
       pinned: z.boolean().default(false),
+      categories: z.array(z.enum(wishlistCategories.map(({ id }) => id))).min(1),
+      under50: z.boolean().default(false),
       updatedAt: z.iso.date(),
       image: z.discriminatedUnion('kind', [
         imageFields.extend({ kind: z.literal('decorative') }),
