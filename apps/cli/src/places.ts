@@ -4,7 +4,7 @@ import matter from 'gray-matter'
 import type { AppleMapsPlace } from './apple-maps.js'
 
 const PlaceIdentity = Schema.Struct({
-  appleMapsPlaceId: Schema.NonEmptyString,
+  appleMapsPlaceId: Schema.optionalKey(Schema.NonEmptyString),
 })
 
 const PlaceFrontmatter = Schema.Struct({
@@ -33,7 +33,7 @@ interface PlaceDocument {
   readonly body: string
   readonly frontmatter: Readonly<Record<string, unknown>>
   readonly path: string
-  readonly appleMapsPlaceId: string
+  readonly appleMapsPlaceId: string | undefined
 }
 
 export type PlaceUpsertResult = Data.TaggedEnum<{
@@ -64,7 +64,7 @@ const parsePlaceDocument = Effect.fn('Places.parseDocument')(function* ({
     Effect.mapError(
       (cause) =>
         new PlaceUpsertError({
-          message: `Missing or invalid appleMapsPlaceId in ${path}`,
+          message: `Invalid appleMapsPlaceId in ${path}`,
           cause,
         }),
     ),
@@ -111,6 +111,7 @@ const indexPlaces = Effect.fn('Places.index')(function* (documents: ReadonlyArra
   const index = new Map<string, PlaceDocument>()
 
   for (const document of documents) {
+    if (document.appleMapsPlaceId === undefined) continue
     const existing = index.get(document.appleMapsPlaceId)
     if (existing !== undefined) {
       return yield* new PlaceUpsertError({

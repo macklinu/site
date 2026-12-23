@@ -6,7 +6,7 @@ export type PlaceGuideId = CollectionEntry<'placeGuides'>['id']
 
 interface PlaceServiceShape {
   readonly getGuide: (id: PlaceGuideId) => Effect.Effect<CollectionEntry<'placeGuides'>>
-  readonly list: () => Effect.Effect<readonly Place[]>
+  readonly list: (city: string) => Effect.Effect<readonly Place[]>
 }
 
 export class PlaceService extends Context.Service<PlaceService, PlaceServiceShape>()(
@@ -24,8 +24,10 @@ export const layer = Layer.sync(PlaceService, () => {
     )
   })
 
-  const list = Effect.fn('PlaceService.list')(function* () {
-    return yield* Effect.tryPromise(() => getCollection('places')).pipe(Effect.orDie)
+  const list = Effect.fn('PlaceService.list')(function* (city: string) {
+    return yield* Effect.tryPromise(() =>
+      getCollection('places', ({ data }) => data.city === city),
+    ).pipe(Effect.orDie)
   })
 
   return PlaceService.of({ getGuide, list })
