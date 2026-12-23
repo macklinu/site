@@ -1,0 +1,61 @@
+---
+import { Effect } from 'effect'
+
+import PlacesMap from '~/components/PlacesMap'
+import PlacesLayout from '~/layouts/PlacesLayout.astro'
+import * as PlaceService from '~/lib/PlaceService'
+
+interface Props {
+  title: string
+  description: string
+  intro?: string
+}
+
+const { title, description, intro } = Astro.props
+const placeEntries = await Effect.runPromise(
+  PlaceService.PlaceService.use((service) => service.list(title)).pipe(
+    Effect.provide(PlaceService.layer)
+  )
+)
+
+const places = placeEntries
+  .map(({ id, body, data }) => {
+    const description = body?.trim() ?? ''
+    const { kind, title } = data
+    if (kind === 'neighborhood') {
+      return { kind, title, description, boundary: data.boundary }
+    }
+
+    const { category, latitude, longitude, appleMapsUrl } = data
+    return {
+      kind,
+      title,
+      description,
+      category,
+      latitude,
+      longitude,
+      appleMapsUrl,
+      slug: id,
+    }
+  })
+  .sort((left, right) => left.title.localeCompare(right.title))
+---
+
+<PlacesLayout {title} {description}>
+  <article class='w-full py-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
+    <header class='max-w-[48rem]'>
+      <h1 class='mt-0 mb-3 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'>
+        {title}
+      </h1>
+      {intro && (
+        <p class='mb-0 max-w-[42rem] text-[1.0625rem] leading-7 text-site-muted'>
+          {intro}
+        </p>
+      )}
+    </header>
+
+    <div class='mt-10'>
+      <PlacesMap client:load city={title} {places} />
+    </div>
+  </article>
+</PlacesLayout>
