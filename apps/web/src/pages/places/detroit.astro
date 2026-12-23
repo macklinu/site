@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content'
+import { Effect } from 'effect'
+
+import PlacesLayout from '~/layouts/PlacesLayout.astro'
+import * as PlaceService from '~/lib/PlaceService'
+
+export const getGuide = () =>
+  Effect.runPromise(
+    PlaceService.PlaceService.use((service) =>
+      service.getGuide('detroit')
+    ).pipe(Effect.provide(PlaceService.layer))
+  )
+
+export const getPageMetadata = async () => {
+  const {
+    data: { title, description },
+  } = await getGuide()
+  return { title, description, label: 'Place' }
+}
+
+const guide = await getGuide()
+const { title, description } = guide.data
+const { Content } = await render(guide)
+---
+
+<PlacesLayout {title} {description}>
+  <article class='max-w-[48rem] py-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
+    <h1 class='mt-0 mb-6 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'>
+      {title}
+    </h1>
+    <div class='[&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6'>
+      <Content />
+    </div>
+  </article>
+</PlacesLayout>
