@@ -6,10 +6,11 @@ import Layout from '~/Layout.astro'
 
 export const getPageMetadata = () => ({
   title: 'Books',
-  description: "Books I want to read and books I've finished.",
+  description: "Books I'm reading, want to read, and have finished.",
 })
 
 const sections = [
+  { id: 'currently-reading', title: 'Currently reading' },
   { id: 'want-to-read', title: 'Want to read' },
   { id: 'finished', title: 'Finished' },
 ] as const
@@ -17,7 +18,8 @@ const sections = [
 const sectionForStatus = Match.type<
   CollectionEntry<'books'>['data']['status']
 >().pipe(
-  Match.whenOr('not-started', 'in-progress', () => 'want-to-read'),
+  Match.when('in-progress', () => 'currently-reading'),
+  Match.when('not-started', () => 'want-to-read'),
   Match.when('completed', () => 'finished'),
   Match.exhaustive
 )
@@ -67,10 +69,7 @@ books.sort((a, b) => a.title.localeCompare(b.title, 'en'))
                     <p class='m-0 font-semibold [overflow-wrap:anywhere]'>
                       {book.title}
                     </p>
-                    <p class='m-0 text-sm text-site-muted'>
-                      {book.author}
-                      {book.status === 'in-progress' && ' · In progress'}
-                    </p>
+                    <p class='m-0 text-sm text-site-muted'>{book.author}</p>
                   </div>
                   {book.wish && (
                     <a
