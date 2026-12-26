@@ -1,0 +1,94 @@
+---
+import { type CollectionEntry, getCollection, getEntry } from 'astro:content'
+import { Match } from 'effect'
+
+import Layout from '~/Layout.astro'
+
+export const getPageMetadata = () => ({
+  title: 'Books',
+  description: "Books I want to read and books I've finished.",
+})
+
+const sections = [
+  { id: 'want-to-read', title: 'Want to read' },
+  { id: 'finished', title: 'Finished' },
+] as const
+
+const sectionForStatus = Match.type<
+  CollectionEntry<'books'>['data']['status']
+>().pipe(
+  Match.whenOr('not-started', 'in-progress', () => 'want-to-read'),
+  Match.when('completed', () => 'finished'),
+  Match.exhaustive
+)
+
+const books = await Promise.all(
+  (await getCollection('books')).map(async ({ data }) => ({
+    ...data,
+    section: sectionForStatus(data.status),
+    wish: data.wish && (await getEntry(data.wish)),
+  }))
+)
+books.sort((a, b) => a.title.localeCompare(b.title, 'en'))
+---
+
+<Layout {...getPageMetadata()}>
+  <div class='mx-auto w-full max-w-3xl pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
+    <h1 class='m-0 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'>
+      Books
+    </h1>
+    <nav aria-label='Reading list sections' class='mt-4 flex flex-wrap gap-x-6'>
+      {sections.map(({ id, title }) => (
+        <a
+          class='inline-flex min-h-11 items-center text-site-brand underline underline-offset-4'
+          href={`#${id}`}
+        >
+          {title}
+        </a>
+      ))}
+    </nav>
+
+    {sections.map(({ id, title }) => {
+      const sectionBooks = books.filter((book) => book.section === id)
+
+      return (
+        <section class='mt-8' aria-labelledby={id}>
+          <h2
+            id={id}
+            class='m-0 mb-2 scroll-mt-4 font-display text-2xl font-semibold'
+          >
+            {title}
+          </h2>
+          {sectionBooks.length > 0 ? (
+            <ul class='m-0 list-none border-t border-site-line p-0' role='list'>
+              {sectionBooks.map((book) => (
+                <li class='flex flex-wrap items-center justify-between gap-x-4 border-b border-site-line py-2'>
+                  <div class='min-w-0 py-1'>
+                    <p class='m-0 font-semibold [overflow-wrap:anywhere]'>
+                      {book.title}
+                    </p>
+                    <p class='m-0 text-sm text-site-muted'>
+                      {book.author}
+                      {book.status === 'in-progress' && ' · In progress'}
+                    </p>
+                  </div>
+                  {book.wish && (
+                    <a
+                      class='inline-flex min-h-11 items-center text-sm text-site-brand underline underline-offset-4'
+                      href={`/wishlist#${encodeURIComponent(book.wish.id)}`}
+                      aria-label={`On the wish list: ${book.title}`}
+                    >
+                      On the wish list
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class='m-0 text-site-muted'>No books yet.</p>
+          )}
+        </section>
+      )
+    })}
+  </div>
+</Layout>
