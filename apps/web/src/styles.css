@@ -163,17 +163,6 @@
   transform: scale(1.12);
 }
 
-.sf-map-marker svg {
-  display: block;
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
 .sf-map-marker:hover,
 .sf-map-marker:focus-visible {
   outline: 3px solid var(--focus);
