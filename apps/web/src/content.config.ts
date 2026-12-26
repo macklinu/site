@@ -113,6 +113,7 @@ const books = defineCollection({
   schema: z.strictObject({
     title: z.string().trim().min(1),
     author: z.string().trim().min(1),
+    audience: z.enum(['adult', 'children']).default('adult'),
     status: z.enum(['not-started', 'in-progress', 'completed']),
     wish: reference('wishlist').optional(),
   }),
