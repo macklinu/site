@@ -140,9 +140,10 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
             data-under-50={data.under50 ? '' : undefined}
           >
             <a
-              class='group flex h-full flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink motion-reduce:transition-none dark:bg-site-surface'
+              id={id}
+              class='group flex h-full scroll-mt-4 flex-col border border-site-line bg-white text-site-ink no-underline transition-colors hover:border-site-ink focus-visible:border-site-ink target:outline-2 target:outline-offset-2 target:outline-site-brand motion-reduce:transition-none dark:bg-site-surface'
               href={href}
-              aria-labelledby={id}
+              aria-labelledby={`${id}-title`}
               aria-describedby={
                 pinned ? `${id}-pinned ${id}-action` : undefined
               }
@@ -169,7 +170,7 @@ const imageTreatmentClass = Match.type<Wish['image']['treatment']>().pipe(
               </div>
               <div class='flex flex-1 flex-col items-start gap-3 p-5'>
                 <h2
-                  id={id}
+                  id={`${id}-title`}
                   class='m-0 font-display text-2xl leading-tight font-semibold'
                 >
                   {title}

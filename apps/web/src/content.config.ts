@@ -1,6 +1,6 @@
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
-import { defineCollection } from 'astro:content'
+import { defineCollection, reference } from 'astro:content'
 
 import { wishlistCategories } from './lib/WishlistCategories'
 
@@ -108,8 +108,19 @@ const wishlist = defineCollection({
   },
 })
 
+const books = defineCollection({
+  loader: glob({ base: './src/data/books', pattern: '*.yaml' }),
+  schema: z.strictObject({
+    title: z.string().trim().min(1),
+    author: z.string().trim().min(1),
+    status: z.enum(['not-started', 'in-progress', 'completed']),
+    wish: reference('wishlist').optional(),
+  }),
+})
+
 export const collections = {
   articles,
+  books,
   places,
   placeGuides,
   projects,
