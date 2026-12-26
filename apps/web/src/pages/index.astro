@@ -13,7 +13,7 @@ export const getPageMetadata = () => ({
   description: 'Personal writing, places, and projects by Mackie Underdown.',
 })
 
-const { entries, projects, sanFrancisco } = await Effect.runPromise(
+const { entries, projects, sanFrancisco, detroit } = await Effect.runPromise(
   Effect.gen(function* () {
     const entryService = yield* EntryService.EntryService
     const placeService = yield* PlaceService.PlaceService
@@ -24,6 +24,7 @@ const { entries, projects, sanFrancisco } = await Effect.runPromise(
         entries: entryService.list(),
         projects: projectService.list(),
         sanFrancisco: placeService.getGuide('san-francisco'),
+        detroit: placeService.getGuide('detroit'),
       },
       { concurrency: 'unbounded' }
     )
@@ -96,6 +97,14 @@ const { entries, projects, sanFrancisco } = await Effect.runPromise(
               <span class='block text-sm text-site-muted'>
                 My favorite places from when I lived there.
               </span>
+            </a>
+          </li>
+          <li class='border-b border-site-line'>
+            <a
+              class='block min-h-11 py-3 font-semibold no-underline hover:text-site-brand focus-visible:text-site-brand'
+              href={`/places/${detroit.id}`}
+            >
+              {detroit.data.title}
             </a>
           </li>
           <li class='border-b border-site-line'>

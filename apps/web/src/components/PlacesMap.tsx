@@ -1,3 +1,4 @@
+import type { CollectionEntry } from 'astro:content'
 import {
   BookOpen,
   Coffee,
@@ -16,46 +17,29 @@ import * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-type PlaceKind =
-  | 'food'
-  | 'coffee'
-  | 'books'
-  | 'art'
-  | 'nature'
-  | 'shopping'
-  | 'community'
-  | 'sights'
-  | 'transit'
+type PlaceData = CollectionEntry<'places'>['data']
+type PlaceKind = Extract<PlaceData, { kind: 'place' }>['category']
 type PlaceFilter = 'all' | PlaceKind
 type LocationState = 'idle' | 'locating' | 'located' | 'error'
 
-export interface SanFranciscoPlace {
-  kind: 'place'
+type PointPlace = Pick<
+  Extract<PlaceData, { kind: 'place' }>,
+  'kind' | 'title' | 'latitude' | 'longitude' | 'appleMapsUrl' | 'category'
+> & {
   slug: string
-  title: string
   description: string
-  address: string
-  latitude: number
-  longitude: number
-  appleMapsUrl: string
-  category: PlaceKind
-  tags: string[]
 }
 
-interface SanFranciscoNeighborhood {
-  kind: 'neighborhood'
-  title: string
+type Neighborhood = Pick<
+  Extract<PlaceData, { kind: 'neighborhood' }>,
+  'kind' | 'title' | 'boundary'
+> & {
   description: string
-  boundary: {
-    type: 'Polygon'
-    coordinates: [number, number][][]
-  }
 }
-
-type SanFranciscoMapEntry = SanFranciscoPlace | SanFranciscoNeighborhood
 
 interface Props {
-  places: SanFranciscoMapEntry[]
+  city: string
+  places: (PointPlace | Neighborhood)[]
 }
 
 interface MarkerEntry {
@@ -103,9 +87,10 @@ function createMapStyle(tone: 'Light' | 'Dark'): maplibregl.StyleSpecification {
 
 const lightMapStyle = createMapStyle('Light')
 const darkMapStyle = createMapStyle('Dark')
-const sanFranciscoCenter: [number, number] = [-122.443, 37.77]
-const sanFranciscoZoom = 11
-const initialMaxZoom = 12
+const overview = {
+  padding: { top: 48, right: 32, bottom: 48, left: 32 },
+  maxZoom: 12,
+} satisfies maplibregl.FitBoundsOptions
 const mapTransitionDuration = 800
 
 const popupOptions = {
@@ -140,25 +125,25 @@ const markerIcons: Record<PlaceKind, LucideIcon> = {
   transit: TrainFront,
 }
 
-function createPopupContent(place: SanFranciscoPlace) {
+function createPopupContent(place: PointPlace) {
   const content = document.createElement('article')
-  content.className = 'sf-map-popup'
+  content.className = 'places-map-popup'
 
   const title = document.createElement('h3')
-  title.className = 'sf-map-popup__title'
+  title.className = 'places-map-popup__title'
   title.textContent = place.title
   content.append(title)
 
   const descriptionText = place.description.trim()
   if (descriptionText) {
     const description = document.createElement('p')
-    description.className = 'sf-map-popup__description'
+    description.className = 'places-map-popup__description'
     description.textContent = descriptionText
     content.append(description)
   }
 
   const appleMapsLink = document.createElement('a')
-  appleMapsLink.className = 'sf-map-popup__link'
+  appleMapsLink.className = 'places-map-popup__link'
   appleMapsLink.href = place.appleMapsUrl
   appleMapsLink.target = '_blank'
   appleMapsLink.rel = 'noopener noreferrer'
@@ -168,24 +153,24 @@ function createPopupContent(place: SanFranciscoPlace) {
   return content
 }
 
-function createNeighborhoodPopupContent(neighborhood: SanFranciscoNeighborhood) {
+function createNeighborhoodPopupContent(neighborhood: Neighborhood) {
   const content = document.createElement('article')
-  content.className = 'sf-map-popup'
+  content.className = 'places-map-popup'
 
   const title = document.createElement('h3')
-  title.className = 'sf-map-popup__title'
+  title.className = 'places-map-popup__title'
   title.textContent = neighborhood.title
   content.append(title)
 
   const description = document.createElement('p')
-  description.className = 'sf-map-popup__description'
+  description.className = 'places-map-popup__description'
   description.textContent = neighborhood.description
   content.append(description)
 
   return content
 }
 
-export default function SanFranciscoMap({ places }: Props) {
+export default function PlacesMap({ city, places }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<MarkerEntry[]>([])
@@ -193,15 +178,23 @@ export default function SanFranciscoMap({ places }: Props) {
   const userMarkerRef = useRef<maplibregl.Marker | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<PlaceFilter>('all')
   const [locationState, setLocationState] = useState<LocationState>('idle')
-  const pointPlaces = useMemo(
-    () => places.filter((place): place is SanFranciscoPlace => place.kind === 'place'),
-    [places],
-  )
+  const pointPlaces = useMemo(() => places.filter((place) => place.kind === 'place'), [places])
   const neighborhoods = useMemo(
-    () =>
-      places.filter((place): place is SanFranciscoNeighborhood => place.kind === 'neighborhood'),
+    () => places.filter((place) => place.kind === 'neighborhood'),
     [places],
   )
+
+  const bounds = useMemo(() => {
+    const cityBounds = new maplibregl.LngLatBounds()
+    for (const { longitude, latitude } of pointPlaces) cityBounds.extend([longitude, latitude])
+    for (const { boundary } of neighborhoods) {
+      for (const ring of boundary.coordinates) {
+        for (const coordinate of ring) cityBounds.extend(coordinate)
+      }
+    }
+
+    return cityBounds
+  }, [neighborhoods, pointPlaces])
 
   const counts = useMemo(() => {
     const values: Record<PlaceKind, number> = {
@@ -231,12 +224,11 @@ export default function SanFranciscoMap({ places }: Props) {
       attributionControl: false,
       container: container.current,
       style: colorScheme?.matches ? darkMapStyle : lightMapStyle,
-      center: sanFranciscoCenter,
-      zoom: sanFranciscoZoom,
+      bounds,
+      fitBoundsOptions: { ...overview, duration: 0 },
       cooperativeGestures: true,
     })
     map.addControl(new maplibregl.AttributionControl({ compact: true }))
-    const bounds = new maplibregl.LngLatBounds()
     mapRef.current = map
     let applyingUrlSelection = false
     const selectedSlug = () => new URL(window.location.href).searchParams.get('place')
@@ -251,56 +243,12 @@ export default function SanFranciscoMap({ places }: Props) {
         entry.element.dataset.selected = String(entry.slug === slug)
       }
     }
-    for (const neighborhood of neighborhoods) {
-      for (const ring of neighborhood.boundary.coordinates) {
-        for (const coordinate of ring) bounds.extend([coordinate[0], coordinate[1]])
-      }
-    }
-    const neighborhoodOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    const neighborhoodPath = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    neighborhoodOverlay.classList.add('absolute', 'inset-0')
-    neighborhoodOverlay.style.pointerEvents = 'auto'
-    neighborhoodOverlay.style.zIndex = '1'
-    neighborhoodPath.style.pointerEvents = 'visiblePaint'
-    neighborhoodPath.style.cursor = 'pointer'
-    neighborhoodPath.setAttribute('role', 'button')
-    neighborhoodPath.setAttribute('tabindex', '0')
-    neighborhoodPath.setAttribute('aria-label', 'View Haight-Ashbury neighborhood')
-    neighborhoodPath.setAttribute('fill', 'var(--brand)')
-    neighborhoodPath.setAttribute('fill-opacity', '0.14')
-    neighborhoodPath.setAttribute('stroke', 'var(--brand)')
-    neighborhoodPath.setAttribute('stroke-width', '2')
-    neighborhoodOverlay.append(neighborhoodPath)
-    map.getCanvasContainer().append(neighborhoodOverlay)
-
-    const renderNeighborhoodOverlay = () => {
-      const canvas = map.getCanvas()
-      neighborhoodOverlay.setAttribute(
-        'viewBox',
-        `0 0 ${canvas.clientWidth} ${canvas.clientHeight}`,
-      )
-      neighborhoodPath.setAttribute(
-        'd',
-        neighborhoods
-          .flatMap((neighborhood) => neighborhood.boundary.coordinates)
-          .map((ring) => {
-            const [first, ...rest] = ring.map((coordinate) =>
-              map.project([coordinate[0], coordinate[1]]),
-            )
-            return `M ${first.x} ${first.y} ${rest.map((point) => `L ${point.x} ${point.y}`).join(' ')} Z`
-          })
-          .join(' '),
-      )
-    }
-    map.on('move', renderNeighborhoodOverlay)
-    map.on('resize', renderNeighborhoodOverlay)
-
     const updateSystemTheme = ({ matches }: MediaQueryListEvent) => {
       map.setStyle(matches ? darkMapStyle : lightMapStyle)
     }
     colorScheme?.addEventListener('change', updateSystemTheme)
 
-    const openPopup = (place: SanFranciscoPlace) => {
+    const openPopup = (place: PointPlace) => {
       const previousPopup = activePopupRef.current
       activePopupRef.current = null
       previousPopup?.remove()
@@ -321,10 +269,7 @@ export default function SanFranciscoMap({ places }: Props) {
       updateSelectedMarker(place.slug)
     }
 
-    const openNeighborhoodPopup = (
-      neighborhood: SanFranciscoNeighborhood,
-      lngLat: maplibregl.LngLat,
-    ) => {
+    const openNeighborhoodPopup = (neighborhood: Neighborhood, lngLat: maplibregl.LngLat) => {
       const previousPopup = activePopupRef.current
       activePopupRef.current = null
       previousPopup?.remove()
@@ -342,33 +287,77 @@ export default function SanFranciscoMap({ places }: Props) {
       activePopupRef.current = popup
     }
 
-    if (neighborhoods[0]) {
-      neighborhoodPath.addEventListener('click', (event) => {
+    const neighborhoodOverlay =
+      neighborhoods.length === 0
+        ? undefined
+        : document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const neighborhoodPaths = neighborhoods.map((neighborhood) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.style.pointerEvents = 'visiblePaint'
+      path.style.cursor = 'pointer'
+      path.setAttribute('role', 'button')
+      path.setAttribute('tabindex', '0')
+      path.setAttribute('aria-label', `View ${neighborhood.title} neighborhood`)
+      path.setAttribute('fill', 'var(--brand)')
+      path.setAttribute('fill-opacity', '0.14')
+      path.setAttribute('stroke', 'var(--brand)')
+      path.setAttribute('stroke-width', '2')
+      path.addEventListener('click', (event) => {
         event.stopPropagation()
-        const bounds = map.getCanvas().getBoundingClientRect()
+        const canvasRect = map.getCanvas().getBoundingClientRect()
         openNeighborhoodPopup(
-          neighborhoods[0],
-          map.unproject([event.clientX - bounds.left, event.clientY - bounds.top]),
+          neighborhood,
+          map.unproject([event.clientX - canvasRect.left, event.clientY - canvasRect.top]),
         )
       })
-      neighborhoodPath.addEventListener('keydown', (event) => {
+      path.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return
 
         event.preventDefault()
-        const coordinate = neighborhoods[0].boundary.coordinates[0][0]
-        openNeighborhoodPopup(neighborhoods[0], map.unproject(map.project(coordinate)))
+        openNeighborhoodPopup(
+          neighborhood,
+          maplibregl.LngLat.convert(neighborhood.boundary.coordinates[0][0]),
+        )
       })
+      neighborhoodOverlay?.append(path)
+      return { path, coordinates: neighborhood.boundary.coordinates }
+    })
+
+    const renderNeighborhoodOverlay = () => {
+      const canvas = map.getCanvas()
+      neighborhoodOverlay?.setAttribute(
+        'viewBox',
+        `0 0 ${canvas.clientWidth} ${canvas.clientHeight}`,
+      )
+      for (const { path, coordinates } of neighborhoodPaths) {
+        path.setAttribute(
+          'd',
+          coordinates
+            .map((ring) => {
+              const [first, ...rest] = ring.map((coordinate) => map.project(coordinate))
+              return `M ${first.x} ${first.y} ${rest.map((point) => `L ${point.x} ${point.y}`).join(' ')} Z`
+            })
+            .join(' '),
+        )
+      }
+    }
+
+    if (neighborhoodOverlay) {
+      neighborhoodOverlay.classList.add('absolute', 'inset-0', 'z-1', 'pointer-events-none')
+      map.getCanvasContainer().append(neighborhoodOverlay)
+      renderNeighborhoodOverlay()
+      map.on('move', renderNeighborhoodOverlay)
+      map.on('resize', renderNeighborhoodOverlay)
     }
 
     markersRef.current = pointPlaces.map((place) => {
       const kind = place.category
-      bounds.extend([place.longitude, place.latitude])
 
       const element = document.createElement('button')
       const iconRoot = createRoot(element)
       const Icon = markerIcons[kind]
       element.type = 'button'
-      element.className = 'sf-map-marker'
+      element.className = 'places-map-marker'
       element.dataset.kind = kind
       element.dataset.selected = 'false'
       element.setAttribute('aria-label', `View ${place.title}`)
@@ -400,25 +389,13 @@ export default function SanFranciscoMap({ places }: Props) {
     selectPlaceFromUrl()
     window.addEventListener('popstate', selectPlaceFromUrl)
 
-    const prepareMap = () => {
-      map.fitBounds(bounds, {
-        padding: { top: 48, right: 32, bottom: 48, left: 32 },
-        maxZoom: initialMaxZoom,
-        duration: 0,
-      })
-      renderNeighborhoodOverlay()
-    }
-
-    if (map.isStyleLoaded()) prepareMap()
-    else map.once('load', prepareMap)
-
     return () => {
       applyingUrlSelection = true
       colorScheme?.removeEventListener('change', updateSystemTheme)
       window.removeEventListener('popstate', selectPlaceFromUrl)
       map.off('move', renderNeighborhoodOverlay)
       map.off('resize', renderNeighborhoodOverlay)
-      neighborhoodOverlay.remove()
+      neighborhoodOverlay?.remove()
       activePopupRef.current?.remove()
       activePopupRef.current = null
       userMarkerRef.current?.remove()
@@ -431,7 +408,7 @@ export default function SanFranciscoMap({ places }: Props) {
       mapRef.current = null
       map.remove()
     }
-  }, [neighborhoods, pointPlaces])
+  }, [bounds, neighborhoods, pointPlaces])
 
   useEffect(() => {
     if (selectedFilter !== 'all') {
@@ -447,9 +424,8 @@ export default function SanFranciscoMap({ places }: Props) {
   }, [selectedFilter])
 
   const resetMap = () => {
-    mapRef.current?.easeTo({
-      center: sanFranciscoCenter,
-      zoom: sanFranciscoZoom,
+    mapRef.current?.fitBounds(bounds, {
+      ...overview,
       duration: mapTransitionDuration,
       essential: true,
     })
@@ -469,7 +445,7 @@ export default function SanFranciscoMap({ places }: Props) {
 
         userMarkerRef.current?.remove()
         const element = document.createElement('span')
-        element.className = 'sf-map-user-marker'
+        element.className = 'places-map-user-marker'
         element.setAttribute('role', 'img')
         element.setAttribute('aria-label', 'Your location')
         userMarkerRef.current = new maplibregl.Marker({ element })
@@ -492,8 +468,8 @@ export default function SanFranciscoMap({ places }: Props) {
   /* oxlint-disable jsx-a11y/prefer-tag-over-role */
   return (
     <section
-      className='sf-map border-site-line bg-site-surface font-body isolate border'
-      aria-label='Map of saved San Francisco places'
+      className='places-map border-site-line bg-site-surface font-body isolate border'
+      aria-label={`Map of saved ${city} places`}
     >
       <div className='border-site-line bg-site-surface handset:items-start flex items-center justify-between gap-3 border-b p-3'>
         <div className='handset:hidden min-w-0 flex-1'>
@@ -543,7 +519,7 @@ export default function SanFranciscoMap({ places }: Props) {
                 onClick={() => setSelectedFilter(kind)}
               >
                 {kind !== 'all' && (
-                  <span className='sf-map__filter-swatch' data-kind={kind} aria-hidden='true' />
+                  <span className='places-map__filter-swatch' data-kind={kind} aria-hidden='true' />
                 )}
                 {label}{' '}
                 <span className={selectedFilter === kind ? undefined : 'text-site-muted'}>
@@ -561,8 +537,8 @@ export default function SanFranciscoMap({ places }: Props) {
           <button
             className='border-site-line bg-site-paper text-site-ink hover:border-site-brand hover:text-site-brand grid size-9 place-items-center border p-0 [&_svg]:size-4'
             type='button'
-            aria-label='Reset map to San Francisco'
-            title='Reset map to San Francisco'
+            aria-label={`Reset map to ${city}`}
+            title={`Reset map to ${city}`}
             onClick={resetMap}
           >
             <MapPinned aria-hidden='true' focusable='false' strokeWidth={2} />

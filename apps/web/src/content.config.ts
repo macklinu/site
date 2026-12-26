@@ -39,7 +39,7 @@ const places = defineCollection({
       address: z.string().trim().min(1),
       latitude: z.number().gte(-90).lte(90),
       longitude: z.number().gte(-180).lte(180),
-      appleMapsPlaceId: z.string().trim().min(1),
+      appleMapsPlaceId: z.string().trim().min(1).optional(),
       appleMapsUrl: z.url(),
       tags: z.array(z.string().trim().min(1)).default([]),
     }),

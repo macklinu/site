@@ -1,0 +1,24 @@
+---
+import { Effect } from 'effect'
+
+import CityPlacesGuide from '~/components/CityPlacesGuide.astro'
+import * as PlaceService from '~/lib/PlaceService'
+
+export const getPageMetadata = () =>
+  Effect.runPromise(
+    PlaceService.PlaceService.use((service) =>
+      service.getGuide('detroit')
+    ).pipe(
+      Effect.map(({ data: { title, description } }) => ({
+        title,
+        description,
+        label: 'Place',
+      })),
+      Effect.provide(PlaceService.layer)
+    )
+  )
+
+const { title, description } = await getPageMetadata()
+---
+
+<CityPlacesGuide {title} {description} />
