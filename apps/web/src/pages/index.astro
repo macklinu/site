@@ -91,20 +91,23 @@ const { entries, projects, sanFrancisco, detroit } = await Effect.runPromise(
           <li class='border-b border-site-line'>
             <a
               class='block min-h-11 py-3 no-underline hover:text-site-brand focus-visible:text-site-brand'
+              href={`/places/${detroit.id}`}
+            >
+              <span class='font-semibold'>{detroit.data.title}</span>
+              <span class='block text-sm text-site-muted'>
+                {detroit.data.description}
+              </span>
+            </a>
+          </li>
+          <li class='border-b border-site-line'>
+            <a
+              class='block min-h-11 py-3 no-underline hover:text-site-brand focus-visible:text-site-brand'
               href={`/places/${sanFrancisco.id}`}
             >
               <span class='font-semibold'>{sanFrancisco.data.title}</span>
               <span class='block text-sm text-site-muted'>
                 My favorite places from when I lived there.
               </span>
-            </a>
-          </li>
-          <li class='border-b border-site-line'>
-            <a
-              class='block min-h-11 py-3 font-semibold no-underline hover:text-site-brand focus-visible:text-site-brand'
-              href={`/places/${detroit.id}`}
-            >
-              {detroit.data.title}
             </a>
           </li>
           <li class='border-b border-site-line'>

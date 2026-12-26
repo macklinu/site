@@ -21,4 +21,4 @@ export const getPageMetadata = () =>
 const { title, description } = await getPageMetadata()
 ---
 
-<CityPlacesGuide {title} {description} />
+<CityPlacesGuide {title} {description} intro={description} />

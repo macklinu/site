@@ -1,4 +1,4 @@
 ---
 title: Detroit
-description: Places in Detroit.
+description: My favorite places in my hometown.
 ---
