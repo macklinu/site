@@ -25,11 +25,13 @@ const sectionForStatus = Match.type<
 )
 
 const books = await Promise.all(
-  (await getCollection('books')).map(async ({ data }) => ({
-    ...data,
-    section: sectionForStatus(data.status),
-    wish: data.wish && (await getEntry(data.wish)),
-  }))
+  (await getCollection('books', ({ data }) => data.audience === 'adult')).map(
+    async ({ data }) => ({
+      ...data,
+      section: sectionForStatus(data.status),
+      wish: data.wish && (await getEntry(data.wish)),
+    })
+  )
 )
 books.sort((a, b) => a.title.localeCompare(b.title, 'en'))
 ---
