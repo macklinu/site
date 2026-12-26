@@ -119,11 +119,29 @@ const books = defineCollection({
   }),
 })
 
+const albums = defineCollection({
+  loader: glob({ base: './src/data/albums', pattern: '*.yaml' }),
+  schema: z.strictObject({
+    title: z.string().trim().min(1),
+    artist: z.string().trim().min(1),
+  }),
+})
+
+const shows = defineCollection({
+  loader: glob({ base: './src/data/shows', pattern: '*.yaml' }),
+  schema: z.strictObject({
+    title: z.string().trim().min(1),
+    audience: z.enum(['adult', 'children']).default('adult'),
+  }),
+})
+
 export const collections = {
+  albums,
   articles,
   books,
   places,
   placeGuides,
   projects,
+  shows,
   wishlist,
 }
