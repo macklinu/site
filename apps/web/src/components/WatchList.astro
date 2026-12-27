@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+interface Props {
+  title: string
+  entries: readonly CollectionEntry<'movies' | 'shows'>[]
+}
+
+const { title, entries } = Astro.props
+const sections = [
+  { id: 'favorites', heading: 'Favorites', audience: 'adult' },
+  { id: 'with-the-kids', heading: 'With the kids', audience: 'children' },
+] as const
+---
+
+<div class='mx-auto w-full max-w-3xl pt-[clamp(2.5rem,5vw,4.5rem)] pb-16'>
+  <h1 class='m-0 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.015em]'>
+    {title}
+  </h1>
+
+  {sections.map(({ id, heading, audience }) => (
+    <section class='mt-8' aria-labelledby={id}>
+      <h2
+        id={id}
+        class='m-0 mb-2 scroll-mt-4 font-display text-2xl font-semibold'
+      >
+        {heading}
+      </h2>
+      <ul class='m-0 list-none border-t border-site-line p-0' role='list'>
+        {entries
+          .filter(({ data }) => data.audience === audience)
+          .sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'))
+          .map(({ data }) => (
+            <li class='border-b border-site-line py-2 font-semibold'>
+              {data.title}
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</div>
