@@ -1,17 +1,17 @@
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import {
-  BookOpen,
-  Coffee,
-  HeartHandshake,
-  Landmark,
-  Leaf,
-  LocateFixed,
-  TrainFront,
-  MapPinned,
-  Palette,
-  ShoppingBag,
-  Utensils,
-  type LucideIcon,
-} from 'lucide-react'
+  BinocularsIcon,
+  BookOpenTextIcon,
+  CoffeeIcon,
+  CrosshairIcon,
+  ForkKnifeIcon,
+  HandHeartIcon,
+  MapTrifoldIcon,
+  PaletteIcon,
+  PlantIcon,
+  ShoppingBagIcon,
+  TrainIcon,
+} from '@phosphor-icons/react/ssr'
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -128,16 +128,16 @@ const filterDefinitions: ReadonlyArray<{ kind: PlaceFilter; label: string }> = [
   { kind: 'transit', label: 'Transit' },
 ]
 
-const markerIcons: Record<PlaceKind, LucideIcon> = {
-  food: Utensils,
-  coffee: Coffee,
-  books: BookOpen,
-  art: Palette,
-  nature: Leaf,
-  shopping: ShoppingBag,
-  community: HeartHandshake,
-  sights: Landmark,
-  transit: TrainFront,
+const markerIcons: Record<PlaceKind, PhosphorIcon> = {
+  food: ForkKnifeIcon,
+  coffee: CoffeeIcon,
+  books: BookOpenTextIcon,
+  art: PaletteIcon,
+  nature: PlantIcon,
+  shopping: ShoppingBagIcon,
+  community: HandHeartIcon,
+  sights: BinocularsIcon,
+  transit: TrainIcon,
 }
 
 function createPopupContent(place: SanFranciscoPlace) {
@@ -372,7 +372,7 @@ export default function SanFranciscoMap({ places }: Props) {
       element.dataset.kind = kind
       element.dataset.selected = 'false'
       element.setAttribute('aria-label', `View ${place.title}`)
-      iconRoot.render(<Icon aria-hidden='true' focusable='false' strokeWidth={2} />)
+      iconRoot.render(<Icon aria-hidden='true' focusable='false' size={20} weight='duotone' />)
       element.addEventListener('click', (event) => {
         event.stopPropagation()
         updateUrl(place.slug)
@@ -565,7 +565,7 @@ export default function SanFranciscoMap({ places }: Props) {
             title='Reset map to San Francisco'
             onClick={resetMap}
           >
-            <MapPinned aria-hidden='true' focusable='false' strokeWidth={2} />
+            <MapTrifoldIcon aria-hidden='true' focusable='false' weight='bold' />
           </button>
           <button
             className='border-site-line bg-site-paper text-site-ink hover:enabled:border-site-brand hover:enabled:text-site-brand disabled:text-site-muted grid size-9 place-items-center border p-0 disabled:cursor-not-allowed [&_svg]:size-4'
@@ -576,7 +576,7 @@ export default function SanFranciscoMap({ places }: Props) {
             disabled={locationState === 'locating'}
             onClick={locateUser}
           >
-            <LocateFixed aria-hidden='true' focusable='false' strokeWidth={2} />
+            <CrosshairIcon aria-hidden='true' focusable='false' weight='bold' />
           </button>
         </div>
       </div>
