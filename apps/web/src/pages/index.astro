@@ -85,7 +85,7 @@ const { entries, projects, sanFrancisco, detroit } = await Effect.runPromise(
 
       <section aria-labelledby='places'>
         <h2 id='places' class='m-0 mb-2 font-display text-2xl font-semibold'>
-          Places and lists
+          Places
         </h2>
         <ul class='m-0 list-none border-t border-site-line p-0'>
           <li class='border-b border-site-line'>
@@ -110,6 +110,14 @@ const { entries, projects, sanFrancisco, detroit } = await Effect.runPromise(
               </span>
             </a>
           </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby='lists'>
+        <h2 id='lists' class='m-0 mb-2 font-display text-2xl font-semibold'>
+          Lists
+        </h2>
+        <ul class='m-0 list-none border-t border-site-line p-0'>
           <li class='border-b border-site-line'>
             <a
               class='block min-h-11 py-3 font-semibold no-underline hover:text-site-brand focus-visible:text-site-brand'
@@ -124,6 +132,22 @@ const { entries, projects, sanFrancisco, detroit } = await Effect.runPromise(
               href='/books'
             >
               Books
+            </a>
+          </li>
+          <li class='border-b border-site-line'>
+            <a
+              class='block min-h-11 py-3 font-semibold no-underline hover:text-site-brand focus-visible:text-site-brand'
+              href='/movies'
+            >
+              Movies
+            </a>
+          </li>
+          <li class='border-b border-site-line'>
+            <a
+              class='block min-h-11 py-3 font-semibold no-underline hover:text-site-brand focus-visible:text-site-brand'
+              href='/shows'
+            >
+              Shows
             </a>
           </li>
         </ul>

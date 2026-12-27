@@ -127,18 +127,26 @@ const albums = defineCollection({
   }),
 })
 
+const watchTitle = z.strictObject({
+  title: z.string().trim().min(1),
+  audience: z.enum(['adult', 'children']).default('adult'),
+})
+
+const movies = defineCollection({
+  loader: glob({ base: './src/data/movies', pattern: '*.yaml' }),
+  schema: watchTitle,
+})
+
 const shows = defineCollection({
   loader: glob({ base: './src/data/shows', pattern: '*.yaml' }),
-  schema: z.strictObject({
-    title: z.string().trim().min(1),
-    audience: z.enum(['adult', 'children']).default('adult'),
-  }),
+  schema: watchTitle,
 })
 
 export const collections = {
   albums,
   articles,
   books,
+  movies,
   places,
   placeGuides,
   projects,

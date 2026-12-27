@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content'
+
+import WatchList from '~/components/WatchList.astro'
+import Layout from '~/Layout.astro'
+
+export const getPageMetadata = () => ({
+  title: 'Shows',
+  description: 'My favorite TV shows, including picks to watch with the kids.',
+})
+
+const entries = await getCollection('shows')
+const metadata = getPageMetadata()
+---
+
+<Layout {...metadata}>
+  <WatchList title={metadata.title} {entries} />
+</Layout>
