@@ -26,13 +26,21 @@ const sections = [
       >
         {heading}
       </h2>
-      <ul class='m-0 list-none border-t border-site-line p-0' role='list'>
+      <ul
+        class='m-0 grid list-none grid-cols-1 gap-x-8 p-0 md:grid-cols-2'
+        role='list'
+      >
         {entries
           .filter(({ data }) => data.audience === audience)
           .sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'))
           .map(({ data }) => (
-            <li class='border-b border-site-line py-2 font-semibold'>
-              {data.title}
+            <li class='border-t border-site-line py-2.5 leading-[1.4] [overflow-wrap:anywhere]'>
+              <p class='m-0 font-semibold'>{data.title}</p>
+              {data.description && (
+                <p class='m-0 mt-1 text-sm text-site-muted'>
+                  {data.description}
+                </p>
+              )}
             </li>
           ))}
       </ul>
