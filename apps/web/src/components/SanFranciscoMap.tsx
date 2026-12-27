@@ -1,15 +1,17 @@
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
-import { BinocularsIcon } from '@phosphor-icons/react/dist/ssr/Binoculars'
-import { BookOpenTextIcon } from '@phosphor-icons/react/dist/ssr/BookOpenText'
-import { CoffeeIcon } from '@phosphor-icons/react/dist/ssr/Coffee'
-import { CrosshairIcon } from '@phosphor-icons/react/dist/ssr/Crosshair'
-import { ForkKnifeIcon } from '@phosphor-icons/react/dist/ssr/ForkKnife'
-import { HandHeartIcon } from '@phosphor-icons/react/dist/ssr/HandHeart'
-import { MapTrifoldIcon } from '@phosphor-icons/react/dist/ssr/MapTrifold'
-import { PaletteIcon } from '@phosphor-icons/react/dist/ssr/Palette'
-import { PlantIcon } from '@phosphor-icons/react/dist/ssr/Plant'
-import { ShoppingBagIcon } from '@phosphor-icons/react/dist/ssr/ShoppingBag'
-import { TrainIcon } from '@phosphor-icons/react/dist/ssr/Train'
+import {
+  BinocularsIcon,
+  BookOpenTextIcon,
+  CoffeeIcon,
+  CrosshairIcon,
+  ForkKnifeIcon,
+  HandHeartIcon,
+  MapTrifoldIcon,
+  PaletteIcon,
+  PlantIcon,
+  ShoppingBagIcon,
+  TrainIcon,
+} from '@phosphor-icons/react/ssr'
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
