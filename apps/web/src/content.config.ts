@@ -129,6 +129,7 @@ const albums = defineCollection({
 
 const watchTitle = z.strictObject({
   title: z.string().trim().min(1),
+  description: z.string().trim().min(1).optional(),
   audience: z.enum(['adult', 'children']).default('adult'),
 })
 
